@@ -82,6 +82,7 @@ Isso significa que:
 - **🖼 Importar várias capas:** em **Coleções**, toque em **🖼 Capas**, escolha várias imagens e confira a sugestão de cada livro.
 - **📖 Formato:** cada livro pode ser físico (progresso em páginas), ebook ou áudio (progresso em %). O total de páginas serve para as estatísticas.
 - **🏷️ Coleções:** no ✎ de cada livro, preencha **Série** e **Coleções** (separe por vírgula).
+- **⚔️ Desafios rápidos:** em **Desafios**, toque em **📋 Lista** para colar vários de uma vez (um por linha) ou em **↻ Repetir** para trazer os desafios do ano anterior, sem as marcações.
 - **🗓️ Novo ano:** no TBR, o botão **→ 2027** leva os livros "quero ler" para o ano seguinte.
 
 ---
