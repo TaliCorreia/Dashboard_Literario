@@ -1,6 +1,6 @@
 # 📚 Dashboard Literário
 
-Um painel pessoal para organizar suas leituras: meta do ano, livro atual, TBR, sentimentos, frases, desafios e uma retrospectiva no fim do ano. Estética dark academia 🖤🍷
+Um painel pessoal para organizar suas leituras: meta do ano, livro atual, TBR, sentimentos, frases, desafios e uma retrospectiva no fim do ano. Com **5 estéticas** para você escolher, do dark academia ao rosé clean 🖤🍷🌸
 
 **👉 Abrir:** https://talicorreia.github.io/Dashboard_Literario/
 
@@ -13,6 +13,7 @@ Um painel pessoal para organizar suas leituras: meta do ano, livro atual, TBR, s
 | 🎯 **Meta** | Quantos livros você quer ler no ano |
 | 📖 **Lendo agora** | Vários livros ao mesmo tempo, com progresso |
 | 🕯️ **TBR** | Lista de quero ler, com formato e "tenho" |
+| 🎨 **Visual** | 5 estéticas para escolher |
 | 🗂️ **Coleções** | Prateleiras por série, autora, coleções suas ou status |
 | 💓 **Sentimentos** | Marque o que sentiu lendo e veja o gráfico |
 | 🌹 **Clichês** | Contador dos seus clichês favoritos |
@@ -38,6 +39,22 @@ Um painel pessoal para organizar suas leituras: meta do ano, livro atual, TBR, s
 
 ---
 
+## 🎨 Escolha o visual
+
+Toque em **🎨 Visual** no menu e escolha a estética que combina com você:
+
+| | |
+|---|---|
+| 🕯️ **Dark Academia** | Bordô, dourado e madeira escura (padrão) |
+| 🥀 **Dark Romance** | Preto, carmim e rosa-sangue |
+| 🌸 **Rosé clean** | Claro, creme e rosa queimado |
+| 🌿 **Sage** | Verde sálvia e cottagecore |
+| 🌙 **Midnight** | Azul-noite e lavanda |
+
+A escolha fica salva e entra no backup.
+
+---
+
 ## 💾 Seus dados e backup
 
 Tudo o que você preenche fica **salvo só no seu aparelho**, no navegador. Nada vai para a internet.
@@ -47,11 +64,11 @@ Isso significa que:
 - ❗ Para usar em **outro celular**, você precisa levar um backup.
 
 **Fazer backup**
-1. Toque em **⚙ Backup** no menu.
+1. Toque em **⚙ Ajustes** no menu.
 2. Toque em **Baixar** (ou em **Copiar** e cole numa nota ou mande para você mesma).
 
 **Restaurar um backup**
-1. Abra **⚙ Backup**.
+1. Abra **⚙ Ajustes**.
 2. Toque em **📂 Carregar arquivo** e escolha o arquivo `.json`.
 3. Toque em **Restaurar** e depois em **Confirmar?**.
 
@@ -101,7 +118,7 @@ Os dados de quem já usa **não se perdem** nas atualizações.
 
 | Problema | O que fazer |
 |---|---|
-| Sumiu tudo | Restaure o último backup em **⚙ Backup** |
+| Sumiu tudo | Restaure o último backup em **⚙ Ajustes** |
 | Ícone não aparece | Confira se os arquivos `icon-*.png` e `manifest.webmanifest` estão na raiz |
 | Funciona no Safari mas não no atalho | São dados separados: faça backup num e restaure no outro |
 | Navegador dentro do WhatsApp/Instagram não salva | Abra o link num navegador normal (Chrome ou Safari) |

@@ -5,10 +5,11 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Literário">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script>try{document.documentElement.dataset.theme=(JSON.parse(localStorage.getItem("dl2")||"{}").theme)||"academia"}catch(e){document.documentElement.dataset.theme="academia"}</script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#1a1214;--card:#2a1e22;--card2:#33252a;--line:#473339;--tx:#f1e7dd;--mut:#a99591;--gold:#cfa75e;--wine:#8e2c43;--rose:#c25670;color-scheme:dark}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3eadf;--card:#fbf5ec;--card2:#f0e4d4;--line:#ddcbb5;--tx:#2d1b20;--mut:#8a7270;--gold:#9a7230;--wine:#7a2338;--rose:#a73f59;color-scheme:light}}
+@media (prefers-color-scheme:light){:root:not([data-theme]){--bg:#f3eadf;--card:#fbf5ec;--card2:#f0e4d4;--line:#ddcbb5;--tx:#2d1b20;--mut:#8a7270;--gold:#9a7230;--wine:#7a2338;--rose:#a73f59;color-scheme:light}}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *,*:before,*:after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 Inter,system-ui,sans-serif;min-height:100vh}
@@ -130,12 +131,22 @@ nav #cs{display:none}
 .yr button{padding:5px 13px;font-size:13px}
 input,textarea,select{font-size:16px!important}
 }
+:root[data-theme="academia"]{--bg:#1a1214;--card:#2a1e22;--card2:#33252a;--line:#473339;--tx:#f1e7dd;--mut:#a99591;--gold:#cfa75e;--wine:#8e2c43;--rose:#c25670;color-scheme:dark}
+:root[data-theme="romance"]{--bg:#0d0809;--card:#1b1013;--card2:#26151a;--line:#3d1d28;--tx:#f6e8ea;--mut:#b4929a;--gold:#e08a93;--wine:#a3122f;--rose:#e8455f;color-scheme:dark}
+:root[data-theme="rose"]{--bg:#f3eadf;--card:#fbf5ec;--card2:#f0e4d4;--line:#ddcbb5;--tx:#2d1b20;--mut:#8a7270;--gold:#9a7230;--wine:#7a2338;--rose:#a73f59;color-scheme:light}
+:root[data-theme="sage"]{--bg:#eceee3;--card:#f8f9f1;--card2:#e2e8d5;--line:#ccd5ba;--tx:#222b1f;--mut:#6d7a62;--gold:#8a7430;--wine:#4d6b43;--rose:#b5654f;color-scheme:light}
+:root[data-theme="midnight"]{--bg:#0e1320;--card:#161f33;--card2:#1e2a44;--line:#2c3b5c;--tx:#e8ecf6;--mut:#8f9bb8;--gold:#e0c27a;--wine:#4a5bc2;--rose:#9d8ff2;color-scheme:dark}
+.thm{display:grid;gap:10px}
+.tc{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;text-align:left;padding:12px;border-radius:16px;align-items:center}
+.tc.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.tc .sw{grid-row:span 2;display:flex;border-radius:10px;overflow:hidden;width:68px;height:42px;border:1px solid var(--line)}
+.tc .sw i{flex:1}.tc small{color:var(--mut)}
 </style></head>
 <body><header class="top serif"><i>♥</i>Dashboard literário<span id="cs2" style="font:11px Inter,sans-serif;color:var(--mut);margin-left:10px;margin-right:auto"></span></header><div class="app">
 <nav>
 <div class="logo"><i>♥</i><div><b class="serif">Meu Dashboard</b><small>literário</small></div></div>
 <a class="on" data-go="hero"><i>⌂</i><span>Início</span></a><a data-go="meta"><i>◎</i><span>Meta</span></a><a data-go="lendo"><i>📖</i><span>Lendo</span></a><a data-go="tropes"><i>🌹</i><span>Clichês</span></a><a data-go="mood"><i>💓</i><span>Sentimentos</span></a><a data-go="colecoes"><i>🗂</i><span>Coleções</span></a><a data-go="desafios"><i>⚔</i><span>Desafios</span></a><a data-go="tbr"><i>✦</i><span>TBR</span></a><a data-go="frases"><i>❝</i><span>Frases</span></a><a data-go="estante"><i>▥</i><span>Estante</span></a>
-<a onclick="retro()"><i>✨</i><span>Retrospectiva</span></a><a onclick="cfg()"><i>⚙</i><span>Backup</span></a><span id="cs" style="font-size:11px;color:var(--mut);padding:4px 10px;flex:none">📴 só neste aparelho</span>
+<a onclick="retro()"><i>✨</i><span>Retrospectiva</span></a><a onclick="thm()"><i>🎨</i><span>Visual</span></a><a onclick="cfg()"><i>⚙</i><span>Ajustes</span></a><span id="cs" style="font-size:11px;color:var(--mut);padding:4px 10px;flex:none">📴 só neste aparelho</span>
 <div class="yr"><button id="y0"></button><button id="y1"></button></div>
 </nav>
 <main id="m"></main>
@@ -158,7 +169,7 @@ const iso=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const add=(id,ph,fn)=>`<div class="row"><input id="${id}" placeholder="${ph}" onkeydown="if(event.key==='Enter')${fn}"><button class="pri" onclick="${fn}">+</button></div>`;
 function ul(a,k,extra){return a.length?`<ul class="list">${a.map((x,i)=>`<li class="${x.d?'d':''}">${extra?extra(x,i):''}<span>${esc(x.t)}${x.b?`<br><small style="color:var(--mut)">${esc(x.b)}</small>`:''}</span><button class="x" onclick="del('${k}',${i})">×</button></li>`).join('')}</ul>`:'<div class="empty">vazio por aqui…</div>'}
-function render(){
+function render(){applyTheme();
  const d=D(),now=new Date(),isY=S.y===now.getFullYear();
  const n=BK('f').length,pct=Math.min(100,Math.round(n/d.goal*100)),pages=BK('f').reduce((a,b)=>a+(b.f&&b.f!=='p'?+b.tot||0:+b.tot||+b.p||0),0)+BK('l').reduce((a,b)=>a+(b.f&&b.f!=='p'?Math.round((+b.p||0)/100*(+b.tot||0)):+b.p||0),0),tt=Object.values(d.tr).reduce((a,b)=>a+b,0);
  const dow=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-dow);
@@ -345,6 +356,14 @@ async function capasLoad(fs){const d=D();document.getElementById('cml').textCont
  capasList()}
 function capasList(){const d=D();document.getElementById('cml').innerHTML=CPQ.map((x,i)=>`<div class="bk" style="display:flex;gap:10px;align-items:center"><div class="th" style="width:44px;height:64px"><img src="${x.uri}"></div><div style="flex:1;min-width:0"><small style="color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</small><select style="width:100%;margin-top:4px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px" onchange="CPQ[${i}].sel=this.value"><option value="">— ignorar —</option>${d.bk.map(b=>`<option value="${b.id}" ${x.sel===b.id?'selected':''}>${esc(b.t)}${b.vl?' · '+esc(b.vl):''}${b.c?' (já tem capa)':''}</option>`).join('')}</select></div></div>`).join('')}
 function capasGo(){const d=D();let n=0;CPQ.forEach(x=>{const b=d.bk.find(y=>y.id===x.sel);if(b){b.c=x.uri;n++}});if(n){save();render()}CPQ=[];document.getElementById('cml').innerHTML='<div class="empty">'+(n?'✓ '+n+' capa'+(n>1?'s':'')+' aplicada'+(n>1?'s':''):'Nenhuma capa escolhida')+'</div>'}
+const THEMES={academia:{e:'🕯️',n:'Dark Academia',d:'Bordô, dourado e madeira escura',c:['#1a1214','#8e2c43','#cfa75e'],bg:'#1a1214'},
+ romance:{e:'🥀',n:'Dark Romance',d:'Preto, carmim e rosa-sangue',c:['#0d0809','#a3122f','#e8455f'],bg:'#0d0809'},
+ rose:{e:'🌸',n:'Rosé clean',d:'Claro, creme e rosa queimado',c:['#f3eadf','#7a2338','#9a7230'],bg:'#f3eadf'},
+ sage:{e:'🌿',n:'Sage',d:'Verde sálvia e cottagecore',c:['#eceee3','#4d6b43','#b5654f'],bg:'#eceee3'},
+ midnight:{e:'🌙',n:'Midnight',d:'Azul-noite e lavanda',c:['#0e1320','#4a5bc2','#9d8ff2'],bg:'#0e1320'}};
+function applyTheme(){const t=THEMES[S.theme]?S.theme:'academia';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{m.content=THEMES[t].bg;m.removeAttribute('media')})}
+function thm(){const t=THEMES[S.theme]?S.theme:'academia';dg.innerHTML=`<h3 class="serif" style="margin:0;font-size:26px">Visual</h3><p style="color:var(--mut);margin:6px 0 12px;font-size:13px">Escolha a estética do seu dashboard.</p><div class="thm">${Object.entries(THEMES).map(([k,v])=>`<button class="tc ${k===t?'on':''}" onclick="setTheme('${k}')"><span class="sw">${v.c.map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${v.e} ${v.n}</b><small>${v.d}</small></button>`).join('')}</div><div class="row" style="margin-top:14px"><button style="margin-left:auto" onclick="dg.close()">Fechar</button></div>`;if(!dg.open)dg.showModal()}
+function setTheme(k){S.theme=k;save();render();thm()}
 function fm(){const ph=val('ff')==='p';document.getElementById('lpt').textContent=ph?'Página atual':'% lido'}
 function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);CVR=c.toDataURL('image/jpeg',.8);document.getElementById('cp').innerHTML='<img src="'+CVR+'">'};im.src=r.result};r.readAsDataURL(f)}
 function sv(){const t=val('ft');if(!t){document.getElementById('ft').focus();return}const d=D(),o=EID?d.bk.find(x=>x.id===EID):{id:uid()};
