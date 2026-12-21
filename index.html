@@ -160,20 +160,20 @@ const add=(id,ph,fn)=>`<div class="row"><input id="${id}" placeholder="${ph}" on
 function ul(a,k,extra){return a.length?`<ul class="list">${a.map((x,i)=>`<li class="${x.d?'d':''}">${extra?extra(x,i):''}<span>${esc(x.t)}${x.b?`<br><small style="color:var(--mut)">${esc(x.b)}</small>`:''}</span><button class="x" onclick="del('${k}',${i})">×</button></li>`).join('')}</ul>`:'<div class="empty">vazio por aqui…</div>'}
 function render(){
  const d=D(),now=new Date(),isY=S.y===now.getFullYear();
- const n=BK('f').length,pct=Math.min(100,Math.round(n/d.goal*100)),pages=BK('f').reduce((a,b)=>a+(b.f&&b.f!=='p'?+b.tot||0:+b.tot||+b.p||0),0)+BK('l').reduce((a,b)=>a+(b.f&&b.f!=='p'?0:+b.p||0),0),tt=Object.values(d.tr).reduce((a,b)=>a+b,0);
+ const n=BK('f').length,pct=Math.min(100,Math.round(n/d.goal*100)),pages=BK('f').reduce((a,b)=>a+(b.f&&b.f!=='p'?+b.tot||0:+b.tot||+b.p||0),0)+BK('l').reduce((a,b)=>a+(b.f&&b.f!=='p'?Math.round((+b.p||0)/100*(+b.tot||0)):+b.p||0),0),tt=Object.values(d.tr).reduce((a,b)=>a+b,0);
  const dow=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-dow);
- const L=['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
- const wk=L.map((l,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);const k=iso(dt);return `<div class="day ${d.days[k]?'done':''} ${k===iso(now)?'today':''}" onclick="tg('${k}')"><span>${l}</span><b>${dt.getDate()}</b>${d.days[k]?'📖':'·'}</div>`}).join('');
+ const EN=/^en/i.test(navigator.language||''),L=EN?['MON','TUE','WED','THU','FRI','SAT','SUN']:['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
+ const wk=L.map((l,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);const k=iso(dt);return `<div class="day ${d.days[k]?'done':''} ${k===iso(now)?'today':''}" onclick="tg('${k}')"><span translate="no">${l}</span><b>${dt.getDate()}</b>${d.days[k]?'📖':'·'}</div>`}).join('');
  const h=now.getHours(),gr=h<5?'Boa madrugada':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
- const date=now.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ const date=now.toLocaleDateString(EN?'en-US':'pt-BR',{weekday:'long',day:'numeric',month:'long'});
  const C=2*Math.PI*60;
- const th=b=>b.c?`<img src="${b.c}">`:'📕',np=b=>b.f&&b.f!=='p',pc=b=>np(b)?b.p:(b.tot?Math.min(100,b.p/b.tot*100):0),lb=b=>np(b)?b.p+'%':b.p+(b.tot?' / '+b.tot:'')+' pág.',FI={p:'📖',e:'📱',a:'🎧'};
+ const th=b=>b.c?`<img src="${b.c}">`:'📕',np=b=>b.f&&b.f!=='p',pc=b=>np(b)?b.p:(b.tot?Math.min(100,b.p/b.tot*100):0),lb=b=>np(b)?b.p+'%'+(b.tot?' · '+Math.round(b.p/100*b.tot)+'/'+b.tot+' pág.':''):b.p+(b.tot?' / '+b.tot:'')+' pág.',FI={p:'📖',e:'📱',a:'🎧'};
  const ls=BK('l'),nw=ls.length?ls.map(b=>`<div class="bk"><div class="now"><div class="cover" onclick="bk('${b.id}')" style="cursor:pointer;width:56px;height:82px">${th(b)}</div><div style="flex:1;min-width:0"><h3 class="serif">${esc(b.t)}</h3><small>${esc(b.a||'')}</small><div class="bar"><i style="width:${pc(b)}%"></i></div><small>${FI[b.f||'p']} ${lb(b)}</small></div></div><div class="row">${(np(b)?[-5,5,10]:[-10,10,25]).map(n=>`<button onclick="pg('${b.id}',${n})">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}<button onclick="bk('${b.id}')">✎</button><button class="pri" style="margin-left:auto" onclick="fin('${b.id}')">✓</button></div></div>`).join(''):'<div class="empty">Nada na mesa de cabeceira</div>';
  const tq=BK('q'),tl=tq.length?`<ul class="list">${tq.map(b=>`<li><div class="th">${th(b)}</div><span>${esc(b.t)}<br><small style="color:var(--mut)">${FI[b.f||'p']} ${esc(b.vl||b.a||'')}</small></span><div style="display:flex;flex:none">${['p','e','a'].map(k=>`<button class="x" style="opacity:${(b.ow||[]).includes(k)?1:.25};padding:0 2px" title="Tenho" onclick="own('${b.id}','${k}')">${FI[k]}</button>`).join('')}</div><button class="x" title="começar" onclick="go('${b.id}')">▶</button><button class="x" onclick="bk('${b.id}')">✎</button></li>`).join('')}</ul>`:'<div class="empty">vazio por aqui…</div>';
  const fl=BK('f'),sh=fl.length?fl.map((b,i)=>b.c?`<div class="cv" onclick="bk('${b.id}')"><img src="${b.c}" title="${esc(b.t)}"></div>`:`<div class="cv" onclick="bk('${b.id}')" title="${esc(b.t)}" style="background:${PAL[i%PAL.length]}">${esc(b.t.slice(0,28))}</div>`).join(''):'<div class="empty" style="width:100%">Sua estante começa vazia — termine um livro</div>';
  const mh=mood(d);
  document.getElementById('m').innerHTML=`
-<section class="card hero c8" id="hero"><small>${date}</small><h1 class="serif">${gr}, <em onclick="cfg()" style="cursor:pointer" title="editar nome">${NM()?esc(NM())+'.':'✎'}</em></h1>
+<section class="card hero c8" id="hero"><small translate="no">${date}</small><h1 class="serif">${gr}, <em onclick="cfg()" style="cursor:pointer" title="editar nome">${NM()?esc(NM())+'.':'✎'}</em></h1>
 <div class="week">${wk}</div>
 <div class="stats"><div><b class="serif">${n}</b>${n===1?'livro':'livros'}</div><div><b class="serif">${pages}</b>páginas</div><div><b class="serif">${tt}</b>clichês</div></div><div class="row" style="margin-top:16px"><button class="pri" onclick="retro()">✨ Retrospectiva ${S.y}</button></div></section>
 <section class="card c4" id="meta"><h2>Meta ${S.y}</h2><div class="ringw"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--bg)" stroke-width="12"/><circle cx="70" cy="70" r="60" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><div class="t"><b class="serif">${n}/${d.goal}</b><span>${pct}%</span></div></div>
@@ -181,7 +181,7 @@ function render(){
 <section class="card c5" id="lendo"><h2>Lendo agora <button onclick="bk(null,'l')">+ Livro</button></h2>${nw}</section>
 <section class="card c7" id="tropes"><h2>Clichês do momento</h2><div class="chips">${Object.entries(d.tr).map(([k,v])=>`<div class="chip">${esc(k)}<button onclick="tr('${esc(k).replace(/'/g,"\\'")}',-1)">−</button><b>${v}</b><button onclick="tr('${esc(k).replace(/'/g,"\\'")}',1)">+</button></div>`).join('')}</div>${add('nc','Novo clichê…','addTr()')}</section>
 <section class="card c4" id="desafios"><h2>Desafios <span>${d.ch.filter(x=>x.d).length}/${d.ch.length}</span></h2>${ul(d.ch,'ch',(x,i)=>`<input type="checkbox" style="width:auto" ${x.d?'checked':''} onchange="D().ch[${i}].d=this.checked;save();render()">`)}${add('cc','Novo desafio…','addL(\'ch\',\'cc\')')}</section>
-<section class="card c4" id="tbr"><h2>TBR <span>${S.y===Y0?'<button id="cb" onclick="carry()" title="Levar o TBR para o próximo ano">→ '+Y1+'</button> ':''}<button onclick="bk(null,'q')">+ Livro</button></span></h2>${tl}</section>
+<section class="card c4" id="tbr"><h2>TBR <span>${S.y===Y0?'<button id="cb" onclick="carry()" title="Levar o TBR para o próximo ano">→ '+Y1+'</button> ':''}<button onclick="imp()">📋 Lista</button> <button onclick="bk(null,'q')">+ Livro</button></span></h2>${tl}</section>
 ${quotes(d)}
 ${mh}${colec(d)}<section class="card c12" id="estante"><h2>Estante ${S.y} <span><button onclick="bk(null,'f')">+ Livro lido</button> &nbsp;${n} ${n===1?'lido':'lidos'}</span></h2><div class="shelf">${sh}</div></section>`;
  y0.textContent=Y0;y1.textContent=Y1;y0.className=S.y===Y0?'pri':'';y1.className=S.y===Y1?'pri':'';
@@ -312,8 +312,40 @@ function colec(d){
  const nos=Object.values(NO),names=Object.keys(G).sort((a,b)=>(nos.includes(a)-nos.includes(b))||a.localeCompare(b,'pt-BR'));
  const cv=(b,i)=>`<div class="cv" onclick="bk('${b.id}')" title="${esc(b.t)}${b.vl?' · '+esc(b.vl):''}" style="${b.c?'':'background:'+PAL[i%PAL.length]+';'}${b.s==='q'?'opacity:.5;':''}${b.s==='l'?'outline:2px solid var(--gold);':''}">${b.c?`<img src="${b.c}">`:esc(b.t.slice(0,28))}</div>`;
  const hint=CM==='cl'&&!d.bk.some(b=>b.cl&&b.cl.length)?'<div class="empty">Crie coleções no ✎ de cada livro (campo "Coleções")</div>':'';
- return `<section class="card c12" id="colecoes"><h2>Coleções</h2><div class="sc">${M.map(m=>`<button class="${CM===m[0]?'pri':''}" onclick="cm('${m[0]}')">${m[1]}</button>`).join('')}</div><div style="color:var(--mut);font-size:12px;margin-top:10px">🔆 contorno dourado = lendo · apagado = quero ler</div>${hint}${names.map(k=>{const L=G[k],f=L.filter(b=>b.s==='f').length;return `<div class="grp"><h3 class="serif">${esc(k)}<small>${f}/${L.length} lidos</small></h3><div class="shelf">${L.map(cv).join('')}</div></div>`}).join('')}</section>`}
-function fm(){const ph=val('ff')==='p';document.getElementById('lg').style.display=ph?'':'none';document.getElementById('lpt').textContent=ph?'Página atual':'% lido'}
+ return `<section class="card c12" id="colecoes"><h2>Coleções <button onclick="capas()">🖼 Capas</button></h2><div class="sc">${M.map(m=>`<button class="${CM===m[0]?'pri':''}" onclick="cm('${m[0]}')">${m[1]}</button>`).join('')}</div><div style="color:var(--mut);font-size:12px;margin-top:10px">🔆 contorno dourado = lendo · apagado = quero ler</div>${hint}${names.map(k=>{const L=G[k],f=L.filter(b=>b.s==='f').length;return `<div class="grp"><h3 class="serif">${esc(k)}<small>${f}/${L.length} lidos</small></h3><div class="shelf">${L.map(cv).join('')}</div></div>`}).join('')}</section>`}
+function imp(){dg.innerHTML=`<h3 class="serif" style="margin:0;font-size:26px">Importar lista</h3>
+<p style="color:var(--mut);margin:8px 0 0;font-size:13px">Cole uma lista de livros, um por linha (pode copiar de um site). Numeração e “(Vol. 2)” são reconhecidos.</p>
+<label>Livros<textarea id="il" rows="8" placeholder="1. Título do livro (Vol. 1)&#10;2. Outro título (Vol. 2)" oninput="impPrev()"></textarea></label>
+<div class="two"><label>Autora (para todos)<input id="ia"></label><label>Série (para todos)<input id="is"></label></div>
+<div class="two"><label>Status<select id="ist"><option value="q">🕯️ Quero ler</option><option value="l">📖 Lendo</option><option value="f">✅ Lido</option></select></label><label>Formato<select id="iff"><option value="p">📖 Físico</option><option value="e">📱 Ebook</option><option value="a">🎧 Áudio</option></select></label></div>
+<div id="ip" style="font-size:12px;color:var(--mut);margin-top:10px;min-height:16px"></div>
+<div class="row" style="margin-top:12px"><button style="margin-left:auto" onclick="dg.close()">Fechar</button><button class="pri" onclick="impGo()">Adicionar</button></div>`;dg.showModal()}
+function impParse(txt,au){return txt.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+ l=l.replace(/^\s*(?:\d+\s*[.)\-–:]\s*|[-•*·]\s*)/,'').trim();let vl='',a=au;
+ const m=l.match(/\(([^)]*)\)\s*$/);if(m){vl=m[1].trim();l=l.slice(0,m.index).trim()}
+ const q=l.split(/\s+[–—-]\s+/);if(q.length>1){const r=q.slice(1).join(' – ');if(/^(vol|volume|livro|book|#|\d)/i.test(r)){vl=vl||r;l=q[0].trim()}else if(!a){a=r;l=q[0].trim()}}
+ return l?{t:l,a,vl}:null}).filter(Boolean)}
+function impPrev(){const L=impParse(val('il'),val('ia'));document.getElementById('ip').textContent=L.length?L.length+' livro'+(L.length>1?'s':'')+' encontrado'+(L.length>1?'s':'')+': '+L.slice(0,3).map(x=>x.t).join(' · ')+(L.length>3?'…':''):''}
+function impGo(){const d=D(),L=impParse(val('il'),val('ia')),sr=val('is'),st=val('ist'),f=val('iff'),have=new Set(d.bk.map(b=>b.t.toLowerCase()));let n=0,sk=0;
+ L.forEach(x=>{if(have.has(x.t.toLowerCase())){sk++;return}have.add(x.t.toLowerCase());n++;d.bk.push({id:uid()+n,t:x.t,a:x.a,vl:x.vl,sr,tot:0,p:0,s:st,f,ow:[]})});
+ if(n){save();render();document.getElementById('il').value=''}
+ document.getElementById('ip').textContent=n?'✓ '+n+' livro'+(n>1?'s':'')+' adicionado'+(n>1?'s':'')+(sk?' · '+sk+' já existia'+(sk>1?'m':''):''):(sk?'Esses livros já estão na sua lista.':'Cole pelo menos um título.')}
+let CPQ=[];
+const nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function rsz(f){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=()=>res('');im.src=r.result};r.onerror=()=>res('');r.readAsDataURL(f)})}
+function capas(){CPQ=[];dg.innerHTML=`<h3 class="serif" style="margin:0;font-size:26px">Importar capas</h3>
+<p style="color:var(--mut);margin:8px 0 0;font-size:13px">Escolha várias imagens de uma vez. Eu sugiro o livro pelo nome do arquivo (ex.: um-reino-de-carne-e-fogo.jpg); você confere e ajusta antes de aplicar.</p>
+<div class="row"><button class="pri" onclick="document.getElementById('cmf').click()">🖼 Escolher imagens</button><input id="cmf" type="file" accept="image/*" multiple hidden onchange="capasLoad(this.files)"></div>
+<div id="cml" style="margin-top:10px"></div>
+<div class="row" style="margin-top:14px"><button style="margin-left:auto" onclick="dg.close()">Fechar</button><button class="pri" onclick="capasGo()">Aplicar</button></div>`;dg.showModal()}
+async function capasLoad(fs){const d=D();document.getElementById('cml').textContent='Carregando…';CPQ=[];const used=new Set();
+ for(const f of [...fs]){const uri=await rsz(f);if(!uri)continue;const fn=nz(f.name.replace(/\.[^.]+$/,''));let best=null,bs=0;
+  d.bk.forEach(b=>{if(used.has(b.id))return;const tn=nz(b.t);let sc=0;if(fn&&tn&&(fn.includes(tn)||tn.includes(fn)))sc=1;else{const tt=tn.split(' ').filter(w=>w.length>2),fw=fn.split(' ');if(tt.length)sc=tt.filter(w=>fw.includes(w)).length/tt.length}if(sc>bs){bs=sc;best=b}});
+  const sel=bs>=0.6?best.id:'';if(sel)used.add(sel);CPQ.push({name:f.name,uri,sel})}
+ capasList()}
+function capasList(){const d=D();document.getElementById('cml').innerHTML=CPQ.map((x,i)=>`<div class="bk" style="display:flex;gap:10px;align-items:center"><div class="th" style="width:44px;height:64px"><img src="${x.uri}"></div><div style="flex:1;min-width:0"><small style="color:var(--mut);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.name)}</small><select style="width:100%;margin-top:4px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px" onchange="CPQ[${i}].sel=this.value"><option value="">— ignorar —</option>${d.bk.map(b=>`<option value="${b.id}" ${x.sel===b.id?'selected':''}>${esc(b.t)}${b.vl?' · '+esc(b.vl):''}${b.c?' (já tem capa)':''}</option>`).join('')}</select></div></div>`).join('')}
+function capasGo(){const d=D();let n=0;CPQ.forEach(x=>{const b=d.bk.find(y=>y.id===x.sel);if(b){b.c=x.uri;n++}});if(n){save();render()}CPQ=[];document.getElementById('cml').innerHTML='<div class="empty">'+(n?'✓ '+n+' capa'+(n>1?'s':'')+' aplicada'+(n>1?'s':''):'Nenhuma capa escolhida')+'</div>'}
+function fm(){const ph=val('ff')==='p';document.getElementById('lpt').textContent=ph?'Página atual':'% lido'}
 function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);CVR=c.toDataURL('image/jpeg',.8);document.getElementById('cp').innerHTML='<img src="'+CVR+'">'};im.src=r.result};r.readAsDataURL(f)}
 function sv(){const t=val('ft');if(!t){document.getElementById('ft').focus();return}const d=D(),o=EID?d.bk.find(x=>x.id===EID):{id:uid()};
  Object.assign(o,{t,a:val('fa'),tot:+val('fg')||0,p:val('ff')==='p'?(+val('fp')||0):Math.min(100,+val('fp')||0),f:val('ff'),s:val('fs'),c:CVR,vl:val('fv'),sr:val('fsr'),cl:val('fcl').split(',').map(x=>x.trim()).filter(Boolean),ow:[...document.querySelectorAll('#dg input.ow:checked')].map(x=>x.value)});if(!EID)d.bk.push(o);save();dg.close();render()}
