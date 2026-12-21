@@ -381,7 +381,7 @@ function chPrev(){const pv=S.d[S.y-1],d=D();if(!pv||!pv.ch)return;const have=new
 const OLB='https://openlibrary.org',GBB='https://www.googleapis.com/books/v1/volumes';
 const gbU=u=>u?String(u).replace(/^http:/,'https:').replace(/&edge=curl/,'').replace(/&zoom=\d/,'&zoom=1')+'&fife=w400-h600':'';
 async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error('http '+r.status);return r.json()}
-const GBKEY='';const gbKey=()=>String(S.gbKey||GBKEY||'').trim();let LASTN=[];
+const GBKEY='AIzaSyDc2X9fOFIml8xb0xG9t5HydJDksn-hu0c';const gbKey=()=>String(S.gbKey||GBKEY||'').trim();let LASTN=[];
 async function findCov(t,a){const au=(a||'').split(/&| e /)[0].trim(),enc=encodeURIComponent;
  const gbrun=async(q,lang)=>{const v=await jget(GBB+'?q='+enc(q)+'&maxResults=6&printType=books'+(lang?'&langRestrict='+lang:'')+(gbKey()?'&key='+enc(gbKey()):'')+'&fields=items(volumeInfo(title,authors,pageCount,imageLinks,publishedDate))');return(v.items||[]).map(it=>{const x=it.volumeInfo||{},il=x.imageLinks||{};return{t:x.title||'',a:(x.authors||[]).slice(0,2).join(' & '),p:x.pageCount||0,y:String(x.publishedDate||'').slice(0,4),img:gbU(il.thumbnail||il.smallThumbnail),src:'Google Books'}})};
  const gbq=async lang=>{let r=await gbrun('intitle:"'+t+'"'+(au?' inauthor:"'+au+'"':''),lang);if(!r.some(h=>h.img))r=r.concat(await gbrun(t+(au?' '+au:''),lang));return r};
