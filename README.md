@@ -14,6 +14,7 @@ Um painel pessoal para organizar suas leituras: meta do ano, livro atual, TBR, s
 | 📖 **Lendo agora** | Vários livros ao mesmo tempo, com progresso |
 | 🕯️ **TBR** | Lista de quero ler, com formato e "tenho" |
 | 🎨 **Visual** | 5 estéticas para escolher |
+| 🔎 **Capas** | Busca online ou envio das suas imagens |
 | 🗂️ **Coleções** | Prateleiras por série, autora, coleções suas ou status |
 | 💓 **Sentimentos** | Marque o que sentiu lendo e veja o gráfico |
 | 🌹 **Clichês** | Contador dos seus clichês favoritos |
@@ -79,6 +80,7 @@ Isso significa que:
 ## 🚀 Dicas rápidas
 
 - **📋 Importar uma lista de livros:** no TBR, toque em **📋 Lista** e cole um livro por linha (pode copiar de um site, com numeração e "(Vol. 2)").
+- **🔎 Buscar capa online:** no ✎ de um livro, toque em **🔎 Buscar online** e escolha a capa entre os resultados (Google Books e Open Library). Em **🖼 Capas** dá para buscar de todos os livros sem capa de uma vez e conferir antes de aplicar. Só o título e a autora são enviados à busca, e só quando você toca no botão. Pode haver edições diferentes da sua, por isso confira.
 - **🖼 Importar várias capas:** em **Coleções**, toque em **🖼 Capas**, escolha várias imagens e confira a sugestão de cada livro.
 - **📖 Formato:** cada livro pode ser físico (progresso em páginas), ebook ou áudio (progresso em %). O total de páginas serve para as estatísticas.
 - **🏷️ Coleções:** no ✎ de cada livro, preencha **Série** e **Coleções** (separe por vírgula).
