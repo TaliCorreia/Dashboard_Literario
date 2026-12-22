@@ -142,6 +142,11 @@ input,textarea,select{font-size:16px!important}
 .tc.on{border-color:var(--gold);outline:2px solid var(--gold)}
 .tc .sw{grid-row:span 2;display:flex;border-radius:10px;overflow:hidden;width:68px;height:42px;border:1px solid var(--line)}
 .tc .sw i{flex:1}.tc small{color:var(--mut)}
+.wsteps{margin-top:6px}.wst{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:8px}
+.wn{width:26px;height:26px;border-radius:99px;background:var(--wine);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.wst small{color:var(--mut)}details summary{cursor:pointer;color:var(--mut);font-size:13px}
+.bn{border-color:var(--rose)}.bn p{margin:6px 0 0;color:var(--mut)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--wine);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;max-width:90vw;text-align:center}
 </style></head>
 <body><header class="top serif"><i>♥</i>Dashboard literário<span id="cs2" style="font:11px Inter,sans-serif;color:var(--mut);margin-left:10px;margin-right:auto"></span></header><div class="app">
 <nav>
@@ -164,7 +169,7 @@ const uid=()=>'b'+Date.now()+Math.floor(Math.random()*1e3);
 const AU={};
 const D=()=>{const d=S.d[S.y]||(S.d[S.y]=nd(S.y));if(!d.bk){d.bk=[];if(d.now)d.bk.push({id:uid(),t:d.now.t,tot:d.now.total||0,p:d.now.p||0,s:'l'});(d.read||[]).forEach(b=>d.bk.push({id:uid(),t:b.t,tot:b.p||0,p:b.p||0,s:'f'}));(d.tbr||[]).forEach(b=>d.bk.push({id:uid(),t:b.t,tot:0,p:0,s:'q'}));delete d.now;delete d.read;delete d.tbr}d.bk.forEach(b=>{if(!b.a&&AU[b.t])b.a=AU[b.t]});if(!d.mo){d.mo=[];if(S.y===Y0)d.bk.forEach(b=>{const m=MO0[b.t];if(m)Object.entries(m).forEach(([e,c])=>{for(let i=0;i<c;i++)d.mo.push({b:b.id,e,pr:null})})})}return d};
 const BK=s=>D().bk.filter(b=>b.s===s);
-const save=()=>{S.ts=Date.now();try{localStorage.setItem('dl2',JSON.stringify(S))}catch(e){}push()};
+let SAVEERR=false;const save=()=>{S.ts=Date.now();try{localStorage.setItem('dl2',JSON.stringify(S));if(SAVEERR){SAVEERR=false;if(typeof render==='function')render()}}catch(e){if(!SAVEERR){SAVEERR=true;if(typeof warnFull==='function')warnFull()}}push()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const iso=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
@@ -183,9 +188,9 @@ function render(){applyTheme();
  const ls=BK('l'),nw=ls.length?ls.map(b=>`<div class="bk"><div class="now"><div class="cover" onclick="bk('${b.id}')" style="cursor:pointer;width:56px;height:82px">${th(b)}</div><div style="flex:1;min-width:0"><h3 class="serif">${esc(b.t)}</h3><small>${esc(b.a||'')}</small><div class="bar"><i style="width:${pc(b)}%"></i></div><small>${FI[b.f||'p']} ${lb(b)}</small></div></div><div class="row">${(np(b)?[-5,5,10]:[-10,10,25]).map(n=>`<button onclick="pg('${b.id}',${n})">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}<button onclick="bk('${b.id}')">✎</button><button class="pri" style="margin-left:auto" onclick="fin('${b.id}')">✓</button></div></div>`).join(''):'<div class="empty">Nada na mesa de cabeceira</div>';
  const tq=BK('q'),tl=tq.length?`<ul class="list">${tq.map(b=>`<li><div class="th">${th(b)}</div><span>${esc(b.t)}<br><small style="color:var(--mut)">${FI[b.f||'p']} ${esc(b.vl||b.a||'')}</small></span><div style="display:flex;flex:none">${['p','e','a'].map(k=>`<button class="x" style="opacity:${(b.ow||[]).includes(k)?1:.25};padding:0 2px" title="Tenho" onclick="own('${b.id}','${k}')">${FI[k]}</button>`).join('')}</div><button class="x" title="começar" onclick="go('${b.id}')">▶</button><button class="x" onclick="bk('${b.id}')">✎</button></li>`).join('')}</ul>`:'<div class="empty">vazio por aqui…</div>';
  const fl=BK('f'),sh=fl.length?fl.map((b,i)=>b.c?`<div class="cv" onclick="bk('${b.id}')"><img src="${b.c}" title="${esc(b.t)}"></div>`:`<div class="cv" onclick="bk('${b.id}')" title="${esc(b.t)}" style="background:${PAL[i%PAL.length]}">${esc(b.t.slice(0,28))}</div>`).join(''):'<div class="empty" style="width:100%">Sua estante começa vazia — termine um livro</div>';
- const mh=mood(d);
+ const mh=mood(d),ban=banners(d);
  document.getElementById('m').innerHTML=`
-<section class="card hero c8" id="hero"><small translate="no">${date}</small><h1 class="serif">${gr}, <em onclick="cfg()" style="cursor:pointer" title="editar nome">${NM()?esc(NM())+'.':'✎'}</em></h1>
+${ban}<section class="card hero c8" id="hero"><small translate="no">${date}</small><h1 class="serif">${gr}, <em onclick="cfg()" style="cursor:pointer" title="editar nome">${NM()?esc(NM())+'.':'✎'}</em></h1>
 <div class="week">${wk}</div>
 <div class="stats"><div><b class="serif">${n}</b>${n===1?'livro':'livros'}</div><div><b class="serif">${pages}</b>páginas</div><div><b class="serif">${tt}</b>clichês</div></div><div class="row" style="margin-top:16px"><button class="pri" onclick="retro()">✨ Retrospectiva ${S.y}</button></div></section>
 <section class="card c4" id="meta"><h2>Meta ${S.y}</h2><div class="ringw"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--bg)" stroke-width="12"/><circle cx="70" cy="70" r="60" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><div class="t"><b class="serif">${n}/${d.goal}</b><span>${pct}%</span></div></div>
@@ -258,10 +263,10 @@ function cfg(){dg.innerHTML=`<h3 class="serif" style="margin:0;font-size:26px">A
 <label>Chave do Google Books (opcional)<input id="gk" value="${esc(S.gbKey||'')}" placeholder="só se a busca de capas falhar"></label>
 <label>Backup — copie e guarde, ou cole um backup aqui para restaurar<textarea id="bj" rows="6" style="font-size:11px">${esc(JSON.stringify(S))}</textarea></label>
 <div class="row" style="flex-wrap:wrap"><button onclick="bkCopy()">Copiar</button><button onclick="bkDl()">Baixar</button><button onclick="document.getElementById('bf').click()">📂 Carregar arquivo</button><input id="bf" type="file" accept=".json,application/json,text/plain" hidden onchange="bkUp(this.files[0])"><button class="pri" onclick="bkRs(this)">Restaurar</button></div><div id="bm" style="font-size:12px;color:var(--mut);margin-top:8px"></div>
-<div class="row" style="margin-top:16px"><button style="margin-left:auto" onclick="dg.close()">Fechar</button><button class="pri" onclick="S.name=val('sn');S.gbKey=val('gk');save();dg.close();render()">Salvar nome</button></div>`;dg.showModal()}
+<div class="row" style="margin-top:16px"><button onclick="welcome()">👋 Boas-vindas</button><button style="margin-left:auto" onclick="dg.close()">Fechar</button><button class="pri" onclick="S.name=val('sn');S.gbKey=val('gk');save();dg.close();render()">Salvar nome</button></div>`;dg.showModal()}
 function bkUp(f){if(!f)return;const r=new FileReader();r.onload=()=>{document.getElementById('bj').value=String(r.result);document.getElementById('bm').textContent='Arquivo carregado: toque em Restaurar para aplicar.'};r.onerror=()=>{document.getElementById('bm').textContent='Não consegui ler o arquivo.'};r.readAsText(f)}
-function bkCopy(){const t=document.getElementById('bj');t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'))}catch(e){try{document.execCommand('copy')}catch(e2){}}}
-function bkDl(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('bj').value],{type:'application/json'}));a.download='backup-dashboard-literario.json';a.click()}catch(e){bkCopy()}}
+function bkCopy(){bkMark();const t=document.getElementById('bj');t.select();try{navigator.clipboard.writeText(t.value).catch(()=>document.execCommand('copy'))}catch(e){try{document.execCommand('copy')}catch(e2){}}}
+function bkDl(){bkMark();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('bj').value],{type:'application/json'}));a.download='backup-dashboard-literario.json';a.click()}catch(e){bkCopy()}}
 function bkRs(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar?';return}try{const o=JSON.parse(document.getElementById('bj').value);if(!o||typeof o.d!=='object')throw 0;S=o;save();dg.close();render()}catch(e){b.textContent='Backup inválido'}}
 function retro(){
  const d=D(),f=d.bk.filter(b=>b.s==='f'),n=f.length,g=d.goal||24,pct=Math.min(100,Math.round(n/g*100)),isN=b=>b.f&&b.f!=='p';
@@ -298,7 +303,7 @@ function push(){if(!DBC)return;clearTimeout(PT);cst('\u23f3 salvando\u2026');PT=
 async function doPush(){if(!DBC)return;if(BUSY){PT=setTimeout(doPush,800);return}BUSY=true;
  try{const ts=S.ts||Date.now(),s2=JSON.parse(JSON.stringify(S));
   for(const y in s2.d)for(const b of(s2.d[y].bk||[])){if(b.c){if(CVP[b.id]!==b.c.length){await DBC.doc('cv-'+b.id).set({c:b.c});CVP[b.id]=b.c.length}b.hc=1;delete b.c}}
-  await DBC.doc('planner').set({j:JSON.stringify(s2),ts});cst('\u2601\ufe0f sincronizado')}catch(e){cst('\U0001F4F4 erro ao salvar')}BUSY=false}
+  await DBC.doc('planner').set({j:JSON.stringify(s2),ts});cst('\u2601\ufe0f sincronizado')}catch(e){cst('📴 erro ao salvar')}BUSY=false}
 function applyRemote(x){let o;try{o=JSON.parse(x.j)}catch(e){return}
  const loc={};for(const y in S.d)for(const b of(S.d[y].bk||[]))if(b.c)loc[b.id]=b.c;
  for(const y in o.d)for(const b of(o.d[y].bk||[])){if(!b.c){const c=CVC[b.id]||loc[b.id];if(c)b.c=c}delete b.hc}
@@ -306,12 +311,12 @@ function applyRemote(x){let o;try{o=JSON.parse(x.j)}catch(e){return}
 async function initSync(){try{
  const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return;
  const id=await u.id();if(!id)return;
- const col=db.collection('data/users/'+id),tm=setTimeout(()=>cst('\U0001F4F4 sem conex\u00e3o'),10000);
+ const col=db.collection('data/users/'+id),tm=setTimeout(()=>cst('📴 sem conex\u00e3o'),10000);
  const sn=await col.doc('planner').get();clearTimeout(tm);
  try{const q=await col.get();q.docs.forEach(d=>{if(d.id.startsWith('cv-')){const v=d.data();if(v&&v.c){CVC[d.id.slice(3)]=v.c;CVP[d.id.slice(3)]=v.c.length}}})}catch(e){}
  DBC=col;
  if(sn.exists){const x=sn.data(),rt=x.ts||0,lt=S.ts||0;if(rt>lt)applyRemote(x);else if(rt<lt)push();else cst('\u2601\ufe0f sincronizado')}
- else if(!sn.metadata.fromCache){S.ts=S.ts||Date.now();push()}else cst('\U0001F4F4 sem conex\u00e3o');
+ else if(!sn.metadata.fromCache){S.ts=S.ts||Date.now();push()}else cst('📴 sem conex\u00e3o');
  col.doc('planner').onSnapshot(s2=>{if(!s2.exists||s2.metadata.hasPendingWrites)return;const x=s2.data();if((x.ts||0)>(S.ts||0))applyRemote(x)},()=>{});
 }catch(e){}}
 function own(id,k){const b=D().bk.find(x=>x.id===id);b.ow=b.ow||[];const i=b.ow.indexOf(k);if(i<0)b.ow.push(k);else b.ow.splice(i,1);save();render()}
@@ -408,6 +413,26 @@ async function capasAuto(){const d=D(),todo=d.bk.filter(b=>!b.c).slice(0,30),L=d
  const work=async b=>{try{const h=(await findCov(b.t,b.a))[0];if(h){const u=await cvGet(h.img);if(u)CPQ.push({name:b.t,uri:u,sel:b.id,info:(h.y?h.y+' \u00b7 ':'')+h.src})}}catch(e){}n++;const e=document.getElementById('cpg');if(e)e.textContent=n};
  for(let k=0;k<todo.length;k+=3)await Promise.all(todo.slice(k,k+3).map(work));
  if(CPQ.length)capasList();else L.innerHTML='<div class="empty">N\u00e3o encontrei capas.'+(LASTN.length?'<br><small>'+LASTN.map(esc).join('<br>')+'</small>':'')+'<br>Tente a busca no \u270e de cada livro ou envie imagens.</div>'}
+function toast(m,f){let e=document.getElementById('toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=m;e.onclick=f||null;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},7000)}
+function warnFull(){toast('\u26a0\ufe0f N\u00e3o consegui salvar: o espa\u00e7o do navegador est\u00e1 cheio. Toque para fazer backup.',()=>cfg());render()}
+function bkLater(){S.bkSnooze=Date.now()+3*864e5;save();render()}
+function banners(d){let h='';if(!S.first)S.first=Date.now();
+ let L=0;try{L=JSON.stringify(S).length}catch(e){}
+ if(SAVEERR)h+=`<section class="card c12 bn"><b>\u26a0\ufe0f N\u00e3o consegui salvar</b><p>O espa\u00e7o do navegador acabou (ou o modo privado est\u00e1 ativo). Suas \u00faltimas mudan\u00e7as podem n\u00e3o estar guardadas. Fa\u00e7a um backup agora e depois remova capas ou livros que n\u00e3o precisa mais.</p><div class="row"><button class="pri" onclick="cfg()">💾 Fazer backup</button></div></section>`;
+ else if(L>3.5e6)h+=`<section class="card c12 bn"><b>📦 Seu espa\u00e7o est\u00e1 ${Math.min(99,Math.round(L/5e6*100))}% cheio</b><p>Fa\u00e7a um backup e evite adicionar muitas capas novas, para n\u00e3o perder nada.</p><div class="row"><button class="pri" onclick="cfg()">💾 Fazer backup</button></div></section>`;
+ const now=Date.now(),days=Math.floor((now-(S.lastBackup||S.first))/864e5);
+ if(!SAVEERR&&days>=14&&!(S.bkSnooze>now)&&d.bk.length)h+=`<section class="card c12 bn"><b>💾 ${S.lastBackup?'Faz '+days+' dias que voc\u00ea n\u00e3o faz backup':'Voc\u00ea ainda n\u00e3o fez backup'}</b><p>Seus dados ficam s\u00f3 neste aparelho. Um backup leva alguns segundos.</p><div class="row"><button class="pri" onclick="cfg()">Fazer backup</button><button onclick="bkLater()">Depois</button></div></section>`;
+ return h}
+function welcome(){S.welcomed=1;save();
+ const st=(n,i,t,x,a,b)=>`<div class="wst"><div class="wn">${n}</div><div style="flex:1;min-width:0"><b>${i} ${t}</b><br><small>${x}</small></div><button onclick="${a}">${b}</button></div>`;
+ dg.innerHTML=`<h3 class="serif" style="margin:0;font-size:28px">Boas-vindas ao seu dashboard 📚</h3>
+<p style="color:var(--mut);margin:6px 0 0;font-size:13px">Quatro passos r\u00e1pidos para come\u00e7ar:</p>
+<label>Seu nome<input id="wnm" value="${esc(NM())}" onchange="S.name=this.value.trim();save();render()"></label>
+<div class="wsteps">${st(1,'🎯','Escolha sua meta','Quantos livros quer ler neste ano?',"dg.close();document.getElementById('meta').scrollIntoView()",'Ir')}${st(2,'📖','Adicione um livro','T\u00edtulo, capa e p\u00e1ginas, ou cole uma lista no TBR.',"dg.close();bk(null,'l')",'Adicionar')}${st(3,'🎨','Escolha o visual','Cinco estilos, do dark academia ao ros\u00e9 clean.',"thm()",'Ver')}
+<div class="wst"><div class="wn">4</div><div style="flex:1;min-width:0"><b>📲 Salve na tela inicial</b><details><summary>Como fazer</summary><small>iPhone (Safari): Compartilhar \u2192 Adicionar \u00e0 Tela de In\u00edcio.<br>Android (Chrome): \u22ee \u2192 Instalar app.</small></details></div></div></div>
+<p style="color:var(--mut);margin:12px 0 0;font-size:12px">💾 Seus dados ficam s\u00f3 neste aparelho. Fa\u00e7a backup de vez em quando em \u2699 Ajustes.</p>
+<div class="row" style="margin-top:12px"><button class="pri" style="margin-left:auto" autofocus onclick="dg.close()">Come\u00e7ar</button></div>`;if(!dg.open)dg.showModal()}
+function bkMark(){S.lastBackup=Date.now();save();render()}
 function fm(){const ph=val('ff')==='p';document.getElementById('lpt').textContent=ph?'Página atual':'% lido'}
 function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);CVR=c.toDataURL('image/jpeg',.8);document.getElementById('cp').innerHTML='<img src="'+CVR+'">'};im.src=r.result};r.readAsDataURL(f)}
 function sv(){const t=val('ft');if(!t){document.getElementById('ft').focus();return}const d=D(),o=EID?d.bk.find(x=>x.id===EID):{id:uid()};
@@ -422,5 +447,6 @@ const dg=document.getElementById('dg'),y0=document.getElementById('y0'),y1=docum
 y0.onclick=()=>{S.y=Y0;save();render()};y1.onclick=()=>{S.y=Y1;save();render()};
 render();
 initSync();
+if(!S.welcomed&&D().bk.length===0)setTimeout(welcome,600);
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>

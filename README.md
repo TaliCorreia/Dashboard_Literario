@@ -73,12 +73,15 @@ Isso significa que:
 2. Toque em **📂 Carregar arquivo** e escolha o arquivo `.json`.
 3. Toque em **Restaurar** e depois em **Confirmar?**.
 
+> 🔔 **Avisos automáticos:** se passarem 14 dias sem backup, aparece um lembrete no topo ("Faz N dias que você não faz backup"). Se o espaço do navegador encher e o salvamento falhar, o dashboard avisa na hora, e também quando o espaço estiver quase cheio.
+>
 > 🛟 **Dica:** faça um backup toda semana e guarde num lugar seguro (Drive, WhatsApp para você mesma).
 
 ---
 
 ## 🚀 Dicas rápidas
 
+- **👋 Boas-vindas:** na primeira abertura aparece um guia de 4 passos (meta, livro, visual e tela inicial). Para ver de novo: **⚙ Ajustes → 👋 Boas-vindas**.
 - **📋 Importar uma lista de livros:** no TBR, toque em **📋 Lista** e cole um livro por linha (pode copiar de um site, com numeração e "(Vol. 2)").
 - **🔎 Buscar capa online:** no ✎ de um livro, toque em **🔎 Buscar online** e escolha a capa entre os resultados (Google Books e Open Library). Em **🖼 Capas** dá para buscar de todos os livros sem capa de uma vez e conferir antes de aplicar. Só o título e a autora são enviados à busca, e só quando você toca no botão. Pode haver edições diferentes da sua, por isso confira.
 - **🖼 Importar várias capas:** em **Coleções**, toque em **🖼 Capas**, escolha várias imagens e confira a sugestão de cada livro.
