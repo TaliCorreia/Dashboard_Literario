@@ -147,6 +147,7 @@ input,textarea,select{font-size:16px!important}
 .wst small{color:var(--mut)}details summary{cursor:pointer;color:var(--mut);font-size:13px}
 .bn{border-color:var(--rose)}.bn p{margin:6px 0 0;color:var(--mut)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--wine);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;max-width:90vw;text-align:center}
+.shelf{display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-start;gap:14px 4px;min-height:98px;overflow:visible;padding:2px 4px 6px;border-bottom:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 90px,var(--line) 90px,var(--line) 96px,transparent 96px,transparent 102px)}
 </style></head>
 <body><header class="top serif"><i>♥</i>Dashboard literário<span id="cs2" style="font:11px Inter,sans-serif;color:var(--mut);margin-left:10px;margin-right:auto"></span></header><div class="app">
 <nav>
@@ -177,7 +178,7 @@ const add=(id,ph,fn)=>`<div class="row"><input id="${id}" placeholder="${ph}" on
 function ul(a,k,extra){return a.length?`<ul class="list">${a.map((x,i)=>`<li class="${x.d?'d':''}">${extra?extra(x,i):''}<span>${esc(x.t)}${x.b?`<br><small style="color:var(--mut)">${esc(x.b)}</small>`:''}</span><button class="x" onclick="del('${k}',${i})">×</button></li>`).join('')}</ul>`:'<div class="empty">vazio por aqui…</div>'}
 function render(){applyTheme();
  const d=D(),now=new Date(),isY=S.y===now.getFullYear();
- const n=BK('f').length,pct=Math.min(100,Math.round(n/d.goal*100)),pages=BK('f').reduce((a,b)=>a+(b.f&&b.f!=='p'?+b.tot||0:+b.tot||+b.p||0),0)+BK('l').reduce((a,b)=>a+(b.f&&b.f!=='p'?Math.round((+b.p||0)/100*(+b.tot||0)):+b.p||0),0),tt=Object.values(d.tr).reduce((a,b)=>a+b,0);
+ const n=BK('f').length,pct=Math.round(n/d.goal*100),ov=n>d.goal?((n/d.goal-1)%1||1):0,pages=BK('f').reduce((a,b)=>a+(b.f&&b.f!=='p'?+b.tot||0:+b.tot||+b.p||0),0)+BK('l').reduce((a,b)=>a+(b.f&&b.f!=='p'?Math.round((+b.p||0)/100*(+b.tot||0)):+b.p||0),0),tt=Object.values(d.tr).reduce((a,b)=>a+b,0);
  const dow=(now.getDay()+6)%7,mon=new Date(now);mon.setDate(now.getDate()-dow);
  const EN=/^en/i.test(navigator.language||''),L=EN?['MON','TUE','WED','THU','FRI','SAT','SUN']:['SEG','TER','QUA','QUI','SEX','SÁB','DOM'];
  const wk=L.map((l,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);const k=iso(dt);return `<div class="day ${d.days[k]?'done':''} ${k===iso(now)?'today':''}" onclick="tg('${k}')"><span translate="no">${l}</span><b>${dt.getDate()}</b>${d.days[k]?'📖':'·'}</div>`}).join('');
@@ -193,7 +194,8 @@ function render(){applyTheme();
 ${ban}<section class="card hero c8" id="hero"><small translate="no">${date}</small><h1 class="serif">${gr}, <em onclick="cfg()" style="cursor:pointer" title="editar nome">${NM()?esc(NM())+'.':'✎'}</em></h1>
 <div class="week">${wk}</div>
 <div class="stats"><div><b class="serif">${n}</b>${n===1?'livro':'livros'}</div><div><b class="serif">${pages}</b>páginas</div><div><b class="serif">${tt}</b>clichês</div></div><div class="row" style="margin-top:16px"><button class="pri" onclick="retro()">✨ Retrospectiva ${S.y}</button></div></section>
-<section class="card c4" id="meta"><h2>Meta ${S.y}</h2><div class="ringw"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--bg)" stroke-width="12"/><circle cx="70" cy="70" r="60" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><div class="t"><b class="serif">${n}/${d.goal}</b><span>${pct}%</span></div></div>
+<section class="card c4" id="meta"><h2>Meta ${S.y}</h2><div class="ringw"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--bg)" stroke-width="12"/><circle cx="70" cy="70" r="60" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,pct/100))}"/>${ov?`<circle cx="70" cy="70" r="60" fill="none" stroke="var(--rose)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-ov)}"/>`:''}</svg><div class="t"><b class="serif">${n}/${d.goal}</b><span>${pct}%</span></div></div>
+${n>=d.goal?`<div class="goal" style="color:var(--gold);margin:6px 0 0">🎉 Meta batida${n>d.goal?' · +'+(n-d.goal)+' além':''}!</div>`:''}
 <div class="goal">meta <input type="number" min="1" value="${d.goal}" onchange="D().goal=Math.max(1,+this.value||1);save();render()"> livros</div></section>
 <section class="card c5" id="lendo"><h2>Lendo agora <button onclick="bk(null,'l')">+ Livro</button></h2>${nw}</section>
 <section class="card c7" id="tropes"><h2>Clichês do momento</h2><div class="chips">${Object.entries(d.tr).map(([k,v])=>`<div class="chip">${esc(k)}<button onclick="tr('${esc(k).replace(/'/g,"\\'")}',-1)">−</button><b>${v}</b><button onclick="tr('${esc(k).replace(/'/g,"\\'")}',1)">+</button></div>`).join('')}</div>${add('nc','Novo clichê…','addTr()')}</section>
@@ -269,7 +271,7 @@ function bkCopy(){bkMark();const t=document.getElementById('bj');t.select();try{
 function bkDl(){bkMark();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([document.getElementById('bj').value],{type:'application/json'}));a.download='backup-dashboard-literario.json';a.click()}catch(e){bkCopy()}}
 function bkRs(b){if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar?';return}try{const o=JSON.parse(document.getElementById('bj').value);if(!o||typeof o.d!=='object')throw 0;S=o;save();dg.close();render()}catch(e){b.textContent='Backup inválido'}}
 function retro(){
- const d=D(),f=d.bk.filter(b=>b.s==='f'),n=f.length,g=d.goal||24,pct=Math.min(100,Math.round(n/g*100)),isN=b=>b.f&&b.f!=='p';
+ const d=D(),f=d.bk.filter(b=>b.s==='f'),n=f.length,g=d.goal||24,pct=Math.round(n/g*100),ov=n>g?((n/g-1)%1||1):0,isN=b=>b.f&&b.f!=='p';
  const pages=f.reduce((a,b)=>a+(isN(b)?(+b.tot||0):(+b.tot||+b.p||0)),0);
  const fc={p:0,e:0,a:0};f.forEach(b=>fc[b.f||'p']++);
  const days=Object.keys(d.days).filter(k=>d.days[k]),mc=Array(12).fill(0);days.forEach(k=>{mc[+k.split('-')[1]-1]++});const mxm=Math.max(1,...mc);
@@ -279,7 +281,7 @@ function retro(){
  const tp=Object.entries(d.tr).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])[0];
  const au={};f.forEach(b=>{if(b.a)au[b.a]=(au[b.a]||0)+1});const ta=Object.entries(au).sort((a,b)=>b[1]-a[1])[0];
  const C=2*Math.PI*60,T=(t,body,w)=>`<div class="rt ${w?'w':''}"><small>${t}</small>${body}</div>`;
- const ring=`<div class="ringw"><svg viewBox="0 0 140 140" style="width:130px;height:130px;transform:rotate(-90deg)"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--card)" stroke-width="12"/><circle cx="70" cy="70" r="60" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><div class="t"><b class="serif">${n}/${g}</b><span>${pct}%</span></div></div>`;
+ const ring=`<div class="ringw"><svg viewBox="0 0 140 140" style="width:130px;height:130px;transform:rotate(-90deg)"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--card)" stroke-width="12"/><circle cx="70" cy="70" r="60" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,pct/100))}"/>${ov?`<circle cx="70" cy="70" r="60" fill="none" stroke="var(--rose)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-ov)}"/>`:''}</svg><div class="t"><b class="serif">${n}/${g}</b><span>${pct}%</span></div></div>`;
  const fmt=n?[['p','\ud83d\udcd6 F\u00edsico'],['e','\ud83d\udcf1 Ebook'],['a','\ud83c\udfa7 \u00c1udio']].map(x=>`<div class="fmt"><span>${x[1]}</span><div class="bar"><i style="width:${fc[x[0]]/n*100}%"></i></div><b>${fc[x[0]]}</b></div>`).join(''):'';
  const shelf=f.map((b,i)=>b.c?`<div class="cv"><img src="${b.c}"></div>`:`<div class="cv" style="background:${PAL[i%PAL.length]}">${esc(b.t.slice(0,28))}</div>`).join('');
  const lastQ=d.q.length?d.q[d.q.length-1]:null;
