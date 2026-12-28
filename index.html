@@ -148,6 +148,7 @@ input,textarea,select{font-size:16px!important}
 .bn{border-color:var(--rose)}.bn p{margin:6px 0 0;color:var(--mut)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--wine);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;max-width:90vw;text-align:center}
 .shelf{display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-start;gap:14px 4px;min-height:98px;overflow:visible;padding:2px 4px 6px;border-bottom:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 90px,var(--line) 90px,var(--line) 96px,transparent 96px,transparent 102px)}
+.credit{grid-column:span 12;text-align:center;color:var(--mut);font-size:12px;padding:6px 0 10px;line-height:1.7}.credit b{color:var(--tx);font-weight:500}
 </style></head>
 <body><header class="top serif"><i>♥</i>Dashboard literário<span id="cs2" style="font:11px Inter,sans-serif;color:var(--mut);margin-left:10px;margin-right:auto"></span></header><div class="app">
 <nav>
@@ -202,7 +203,8 @@ ${n>=d.goal?`<div class="goal" style="color:var(--gold);margin:6px 0 0">🎉 Met
 <section class="card c4" id="desafios"><h2>Desafios <span>${d.ch.filter(x=>x.d).length}/${d.ch.length}</span></h2><div class="row" style="margin:0 0 10px;flex-wrap:wrap"><button onclick="chl()">📋 Lista</button>${(S.d[S.y-1]&&(S.d[S.y-1].ch||[]).length)?'<button id="cprv" onclick="chPrev()">↻ Repetir '+(S.y-1)+'</button>':''}</div>${ul(d.ch,'ch',(x,i)=>`<input type="checkbox" style="width:auto" ${x.d?'checked':''} onchange="D().ch[${i}].d=this.checked;save();render()">`)}${add('cc','Novo desafio…','addL(\'ch\',\'cc\')')}</section>
 <section class="card c4" id="tbr"><h2>TBR <span>${S.y===Y0?'<button id="cb" onclick="carry()" title="Levar o TBR para o próximo ano">→ '+Y1+'</button> ':''}<button onclick="imp()">📋 Lista</button> <button onclick="bk(null,'q')">+ Livro</button></span></h2>${tl}</section>
 ${quotes(d)}
-${mh}${colec(d)}<section class="card c12" id="estante"><h2>Estante ${S.y} <span><button onclick="bk(null,'f')">+ Livro lido</button> &nbsp;${n} ${n===1?'lido':'lidos'}</span></h2><div class="shelf">${sh}</div></section>`;
+${mh}${colec(d)}<section class="card c12" id="estante"><h2>Estante ${S.y} <span><button onclick="bk(null,'f')">+ Livro lido</button> &nbsp;${n} ${n===1?'lido':'lidos'}</span></h2><div class="shelf">${sh}</div></section>
+<footer class="credit"><b>Dashboard Literário · Viciados em Leitura</b><br>Feito por Tali Correia</footer>`;
  y0.textContent=Y0;y1.textContent=Y1;y0.className=S.y===Y0?'pri':'';y1.className=S.y===Y1?'pri':'';
 }
 function tg(k){const d=D();d.days[k]=!d.days[k];save();render()}
@@ -283,7 +285,7 @@ function retro(){
  const C=2*Math.PI*60,T=(t,body,w)=>`<div class="rt ${w?'w':''}"><small>${t}</small>${body}</div>`;
  const ring=`<div class="ringw"><svg viewBox="0 0 140 140" style="width:130px;height:130px;transform:rotate(-90deg)"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--card)" stroke-width="12"/><circle cx="70" cy="70" r="60" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,pct/100))}"/>${ov?`<circle cx="70" cy="70" r="60" fill="none" stroke="var(--rose)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-ov)}"/>`:''}</svg><div class="t"><b class="serif">${n}/${g}</b><span>${pct}%</span></div></div>`;
  const fmt=n?[['p','\ud83d\udcd6 F\u00edsico'],['e','\ud83d\udcf1 Ebook'],['a','\ud83c\udfa7 \u00c1udio']].map(x=>`<div class="fmt"><span>${x[1]}</span><div class="bar"><i style="width:${fc[x[0]]/n*100}%"></i></div><b>${fc[x[0]]}</b></div>`).join(''):'';
- const shelf=f.map((b,i)=>b.c?`<div class="cv"><img src="${b.c}"></div>`:`<div class="cv" style="background:${PAL[i%PAL.length]}">${esc(b.t.slice(0,28))}</div>`).join('');
+ const shelf=f.map((b,i)=>b.c?`<div class="cv" onclick="rbk('${b.id}')" title="${esc(b.t)}"><img src="${b.c}"></div>`:`<div class="cv" onclick="rbk('${b.id}')" title="${esc(b.t)}" style="background:${PAL[i%PAL.length]}">${esc(b.t.slice(0,28))}</div>`).join('');
  const lastQ=d.q.length?d.q[d.q.length-1]:null;
  const body=[
   T('Meta '+S.y,ring),
@@ -399,8 +401,11 @@ async function findCov(t,a){const au=(a||'').split(/&| e /)[0].trim(),enc=encode
   if(r.status==='fulfilled'){r.value.forEach(h=>{if(h.img&&h.t&&!seen.has(h.img)){seen.add(h.img);out.push(h)}});if(!r.value.some(h=>h.img)&&i!==2)notes.push(nm+': nada com capa')}
   else{const m=String(r.reason&&r.reason.message||r.reason),c=(m.match(/http (\d+)/)||[])[1];notes.push(nm+': '+(c?'erro '+c+(/^(403|429)$/.test(c)?' (limite de uso)':''):'sem conex\u00e3o ou bloqueado'))}});
  const un=[...new Set(notes)];LASTN=un;const res=out.slice(0,8);res.notes=un;return res}
-async function cvGet(u){try{const r=await fetch(u);if(!r.ok)throw 0;const bm=await createImageBitmap(await r.blob());if(bm.width<40||bm.height<40)throw 0;const k=Math.min(1,260/bm.width),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
- catch(e){const ok=await new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>40);i.onerror=()=>r(false);i.src=u});return ok?u:''}}
+async function cvEmbed(url){const r=await fetch(url);if(!r.ok)throw new Error('http');const bm=await createImageBitmap(await r.blob());if(bm.width<40||bm.height<40)throw new Error('small');const k=Math.min(1,260/bm.width),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
+async function cvGet(u){
+ try{return await cvEmbed(u)}catch(e){}
+ if(/^https?:/.test(u)){try{return await cvEmbed('https://wsrv.nl/?url='+encodeURIComponent(u)+'&w=300&output=jpg&q=80')}catch(e){}}
+ const ok=await new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>40);i.onerror=()=>r(false);i.src=u});return ok?u:''}
 let BSR=[];
 async function bkSearch(){const t=val('ft'),a=val('fa'),R=document.getElementById('bsr');if(!t){R.innerHTML='<div class="empty">Digite o t\u00edtulo primeiro.</div>';return}
  R.innerHTML='<div class="empty">Buscando\u2026</div>';try{BSR=await findCov(t,a)}catch(e){BSR=[]}
@@ -432,7 +437,7 @@ function welcome(){S.welcomed=1;save();
 <label>Seu nome<input id="wnm" value="${esc(NM())}" onchange="S.name=this.value.trim();save();render()"></label>
 <div class="wsteps">${st(1,'🎯','Escolha sua meta','Quantos livros quer ler neste ano?',"dg.close();document.getElementById('meta').scrollIntoView()",'Ir')}${st(2,'📖','Adicione um livro','T\u00edtulo, capa e p\u00e1ginas, ou cole uma lista no TBR.',"dg.close();bk(null,'l')",'Adicionar')}${st(3,'🎨','Escolha o visual','Cinco estilos, do dark academia ao ros\u00e9 clean.',"thm()",'Ver')}
 <div class="wst"><div class="wn">4</div><div style="flex:1;min-width:0"><b>📲 Salve na tela inicial</b><details><summary>Como fazer</summary><small>iPhone (Safari): Compartilhar \u2192 Adicionar \u00e0 Tela de In\u00edcio.<br>Android (Chrome): \u22ee \u2192 Instalar app.</small></details></div></div></div>
-<p style="color:var(--mut);margin:12px 0 0;font-size:12px">💾 Seus dados ficam s\u00f3 neste aparelho. Fa\u00e7a backup de vez em quando em \u2699 Ajustes.</p>
+<p style="color:var(--mut);margin:12px 0 0;font-size:12px">💾 Seus dados ficam s\u00f3 neste aparelho. Fa\u00e7a backup de vez em quando em \u2699 Ajustes.</p><p style=\"color:var(--mut);margin:10px 0 0;font-size:12px;text-align:center\">Dashboard Liter\u00e1rio \u00b7 Viciados em Leitura<br>Feito por Tali Correia</p>
 <div class="row" style="margin-top:12px"><button class="pri" style="margin-left:auto" autofocus onclick="dg.close()">Come\u00e7ar</button></div>`;if(!dg.open)dg.showModal()}
 function bkMark(){S.lastBackup=Date.now();save();render()}
 let RBLOB=null,RST={none:0,blocked:0};
@@ -464,18 +469,18 @@ async function drawRetro(){RST={none:0,blocked:0};let fixed=false;
  const sw=W/(st.length+1);st.forEach((s,i)=>{const x=sw*(i+1);c.fillStyle=V('--gold');c.font='600 110px '+SER;c.fillText(Number(s[0]).toLocaleString('pt-BR'),x,1100);c.fillStyle=V('--mut');c.font='500 32px '+SAN;c.fillText(s[1],x,1148)});
  // capas
  const last=f.slice(-10),cw=143,chh=200,gap=40,cols=5,x0=(W-(cols*cw+(cols-1)*gap))/2;
- for(let i=0;i<last.length;i++){const b=last[i],col=i%cols,row=Math.floor(i/cols),x=x0+col*(cw+gap),y=1200+row*(chh+24);
+ for(let i=0;i<last.length;i++){const b=last[i],col=i%cols,row=Math.floor(i/cols),x=x0+col*(cw+gap),y=1190+row*(chh+24);
   c.save();rrect(c,x,y,cw,chh,10);c.clip();if(b.c&&!/^data:/.test(b.c)){const u2=await cvGet(b.c);if(/^data:/.test(u2)){b.c=u2;fixed=true}}const im=b.c?await loadImg(b.c):null;if(!b.c)RST.none++;else if(!im)RST.blocked++;
   if(im){const k=Math.max(cw/im.width,chh/im.height),w=im.width*k,h=im.height*k;c.drawImage(im,x+(cw-w)/2,y+(chh-h)/2,w,h)}
   else{c.fillStyle=PAL[i%PAL.length];c.fillRect(x,y,cw,chh);c.fillStyle='#ffffffcc';c.font='500 22px '+SAN;wrapTxt(c,b.t,x+cw/2,y+chh/2-10,cw-24,28,4)}
   c.restore();c.strokeStyle='#00000055';c.lineWidth=2;rrect(c,x,y,cw,chh,10);c.stroke()}
- if(n>10){c.fillStyle=V('--mut');c.font='500 30px '+SAN;c.fillText('+ '+(n-10)+' livros',W/2,1200+2*(chh+24)+44)}
+ if(n>10){c.fillStyle=V('--mut');c.font='500 30px '+SAN;c.fillText('+ '+(n-10)+' livros',W/2,1190+2*(chh+24)+38)}
  // destaques
- let y=1765;c.fillStyle=V('--tx');
+ let y=1730;c.fillStyle=V('--tx');
  const bits=[];if(ch.length)bits.push('⚔ '+ch.length+'/'+d.ch.length+' desafios');if(te.length)bits.push(te.map(e=>e[0]).join(' '));
  if(bits.length){c.font='500 40px '+SAN;c.fillText(bits.join('   ·   '),W/2,y);y+=56}
  if(tp){c.fillStyle=V('--mut');c.font='italic 500 40px '+SER;c.fillText('clichê do ano: '+tp[0].replace(/^[^\p{L}\p{N}]+/u,''),W/2,y)}
- c.fillStyle=V('--mut');c.font='500 26px '+SAN;if('letterSpacing' in c)c.letterSpacing='4px';c.fillText('DASHBOARD LITERÁRIO',W/2,1868);if('letterSpacing' in c)c.letterSpacing='0px';
+ c.fillStyle=V('--mut');c.font='500 24px '+SAN;if('letterSpacing' in c)c.letterSpacing='3px';c.fillText('DASHBOARD LITERÁRIO · VICIADOS EM LEITURA',W/2,1836);if('letterSpacing' in c)c.letterSpacing='0px';c.fillStyle=V('--gold');c.font='italic 500 30px '+SER;c.fillText('Feito por Tali Correia',W/2,1866);
  if(fixed)save();return new Promise(res=>cv.toBlob(b=>res(b),'image/png'))}
 async function retroImg(){const R=document.getElementById('rg');R.innerHTML='<div class="empty">Gerando imagem…</div>';
  try{RBLOB=await drawRetro()}catch(e){RBLOB=null}
@@ -484,6 +489,7 @@ async function retroImg(){const R=document.getElementById('rg');R.innerHTML='<di
  R.innerHTML=`<h3 class="serif" style="margin:0;font-size:26px">Sua retrospectiva em imagem</h3><img src="${u}" alt="Retrospectiva ${S.y}" style="width:100%;max-width:340px;display:block;margin:12px auto 0;border-radius:14px;border:1px solid var(--line)"><p style="color:var(--mut);font-size:12px;text-align:center;margin:8px 0 0">Formato vertical 1080×1920, ideal para Stories. Para Reels, use a imagem como fundo de um vídeo. Se o botão não funcionar, segure a imagem para salvar.</p>${nt}<div class="row" style="margin-top:12px;flex-wrap:wrap">${can?'<button class="pri" onclick="shareRetro()">Compartilhar</button>':''}<button class="${can?'':'pri'}" onclick="dlRetro()">Baixar imagem</button><button style="margin-left:auto" onclick="retro()">Voltar</button></div>`}
 async function shareRetro(){if(!RBLOB)return;try{await navigator.share({files:[new File([RBLOB],'retrospectiva-'+S.y+'.png',{type:'image/png'})],title:'Meu ano em livros '+S.y})}catch(e){}}
 function dlRetro(){if(!RBLOB)return;const a=document.createElement('a');a.href=URL.createObjectURL(RBLOB);a.download='retrospectiva-'+S.y+'.png';document.body.appendChild(a);a.click();a.remove()}
+function rbk(id){document.getElementById('rg').close();bk(id)}
 function fm(){const ph=val('ff')==='p';document.getElementById('lpt').textContent=ph?'Página atual':'% lido'}
 function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);CVR=c.toDataURL('image/jpeg',.8);document.getElementById('cp').innerHTML='<img src="'+CVR+'">'};im.src=r.result};r.readAsDataURL(f)}
 function sv(){const t=val('ft');if(!t){document.getElementById('ft').focus();return}const d=D(),o=EID?d.bk.find(x=>x.id===EID):{id:uid()};

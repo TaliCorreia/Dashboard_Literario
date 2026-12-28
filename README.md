@@ -1,5 +1,7 @@
 # 📚 Dashboard Literário
 
+**Dashboard Literário · Viciados em Leitura** — feito por **Tali Correia**.
+
 Um painel pessoal para organizar suas leituras: meta do ano, livro atual, TBR, sentimentos, frases, desafios e uma retrospectiva no fim do ano. Com **5 estéticas** para você escolher, do dark academia ao rosé clean 🖤🍷🌸
 
 **👉 Abrir:** https://talicorreia.github.io/Dashboard_Literario/
@@ -83,7 +85,8 @@ Isso significa que:
 
 - **👋 Boas-vindas:** na primeira abertura aparece um guia de 4 passos (meta, livro, visual e tela inicial). Para ver de novo: **⚙ Ajustes → 👋 Boas-vindas**.
 - **📋 Importar uma lista de livros:** no TBR, toque em **📋 Lista** e cole um livro por linha (pode copiar de um site, com numeração e "(Vol. 2)").
-- **🔎 Buscar capa online:** no ✎ de um livro, toque em **🔎 Buscar online** e escolha a capa entre os resultados (Google Books e Open Library). Em **🖼 Capas** dá para buscar de todos os livros sem capa de uma vez e conferir antes de aplicar. Só o título e a autora são enviados à busca, e só quando você toca no botão. Pode haver edições diferentes da sua, por isso confira.
+- **🔎 Buscar capa online:** no ✎ de um livro, toque em **🔎 Buscar online** e escolha a capa entre os resultados (Google Books e Open Library). Em **🖼 Capas** dá para buscar de todos os livros sem capa de uma vez e conferir antes de aplicar. Só o título e a autora são enviados à busca, e só quando você toca no botão. Pode haver edições diferentes da sua, por isso confira. Para guardar a capa dentro do dashboard, quando o site de origem não permite, o endereço da imagem pode passar pelo serviço gratuito de imagens [wsrv.nl](https://wsrv.nl), que só devolve a capa.
+- **📚 Muitas capas? Prefira enviar as imagens:** se você tem muitos livros, o jeito mais seguro é pesquisar a capa, **salvar a imagem na galeria** e importar várias de uma vez em **🗂 Coleções → 🖼 Capas → Escolher imagens** (dar ao arquivo o nome do livro ajuda o dashboard a associar sozinho). Capas enviadas assim ficam guardadas no aparelho e sempre aparecem na imagem da retrospectiva.
 - **🖼 Importar várias capas:** em **Coleções**, toque em **🖼 Capas**, escolha várias imagens e confira a sugestão de cada livro.
 - **📖 Formato:** cada livro pode ser físico (progresso em páginas), ebook ou áudio (progresso em %). O total de páginas serve para as estatísticas.
 - **🏷️ Coleções:** no ✎ de cada livro, preencha **Série** e **Coleções** (separe por vírgula).
@@ -126,9 +129,10 @@ Os dados de quem já usa **não se perdem** nas atualizações.
 
 | Problema | O que fazer |
 |---|---|
+| Capas não aparecem na imagem da retrospectiva | A capa veio da internet e o navegador não deixou usá-la. Abra o ✎ do livro e use **Escolher capa** com a imagem salva na galeria |
 | Sumiu tudo | Restaure o último backup em **⚙ Ajustes** |
 | Ícone não aparece | Confira se os arquivos `icon-*.png` e `manifest.webmanifest` estão na raiz |
 | Funciona no Safari mas não no atalho | São dados separados: faça backup num e restaure no outro |
 | Navegador dentro do WhatsApp/Instagram não salva | Abra o link num navegador normal (Chrome ou Safari) |
 
-Feito com carinho 💌
+Feito com carinho por Tali Correia 💌
