@@ -435,11 +435,11 @@ function welcome(){S.welcomed=1;save();
 <p style="color:var(--mut);margin:12px 0 0;font-size:12px">💾 Seus dados ficam s\u00f3 neste aparelho. Fa\u00e7a backup de vez em quando em \u2699 Ajustes.</p>
 <div class="row" style="margin-top:12px"><button class="pri" style="margin-left:auto" autofocus onclick="dg.close()">Come\u00e7ar</button></div>`;if(!dg.open)dg.showModal()}
 function bkMark(){S.lastBackup=Date.now();save();render()}
-let RBLOB=null;
+let RBLOB=null,RST={none:0,blocked:0};
 function loadImg(src){return new Promise(res=>{const i=new Image();if(!/^data:/.test(src))i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
 function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function wrapTxt(c,t,x,y,mw,lh,max){const w=String(t).split(' ');let l='',n=0;const out=[];w.forEach(p=>{const tl=l?l+' '+p:p;if(c.measureText(tl).width>mw&&l){out.push(l);l=p}else l=tl});out.push(l);out.slice(0,max).forEach((s,i)=>c.fillText(i===max-1&&out.length>max?s+'…':s,x,y+i*lh));return Math.min(out.length,max)}
-async function drawRetro(){
+async function drawRetro(){RST={none:0,blocked:0};let fixed=false;
  const d=D(),f=d.bk.filter(b=>b.s==='f'),n=f.length,g=d.goal||24,pct=Math.round(n/g*100),ov=n>g?((n/g-1)%1||1):0,isN=b=>b.f&&b.f!=='p';
  const pages=f.reduce((a,b)=>a+(isN(b)?(+b.tot||0):(+b.tot||+b.p||0)),0),days=Object.keys(d.days).filter(k=>d.days[k]).length;
  const ch=d.ch.filter(x=>x.d),cnt={};d.mo.forEach(x=>cnt[x.e]=(cnt[x.e]||0)+1);
@@ -465,7 +465,7 @@ async function drawRetro(){
  // capas
  const last=f.slice(-10),cw=143,chh=200,gap=40,cols=5,x0=(W-(cols*cw+(cols-1)*gap))/2;
  for(let i=0;i<last.length;i++){const b=last[i],col=i%cols,row=Math.floor(i/cols),x=x0+col*(cw+gap),y=1200+row*(chh+24);
-  c.save();rrect(c,x,y,cw,chh,10);c.clip();const im=b.c?await loadImg(b.c):null;
+  c.save();rrect(c,x,y,cw,chh,10);c.clip();if(b.c&&!/^data:/.test(b.c)){const u2=await cvGet(b.c);if(/^data:/.test(u2)){b.c=u2;fixed=true}}const im=b.c?await loadImg(b.c):null;if(!b.c)RST.none++;else if(!im)RST.blocked++;
   if(im){const k=Math.max(cw/im.width,chh/im.height),w=im.width*k,h=im.height*k;c.drawImage(im,x+(cw-w)/2,y+(chh-h)/2,w,h)}
   else{c.fillStyle=PAL[i%PAL.length];c.fillRect(x,y,cw,chh);c.fillStyle='#ffffffcc';c.font='500 22px '+SAN;wrapTxt(c,b.t,x+cw/2,y+chh/2-10,cw-24,28,4)}
   c.restore();c.strokeStyle='#00000055';c.lineWidth=2;rrect(c,x,y,cw,chh,10);c.stroke()}
@@ -476,12 +476,12 @@ async function drawRetro(){
  if(bits.length){c.font='500 40px '+SAN;c.fillText(bits.join('   ·   '),W/2,y);y+=56}
  if(tp){c.fillStyle=V('--mut');c.font='italic 500 40px '+SER;c.fillText('clichê do ano: '+tp[0].replace(/^[^\p{L}\p{N}]+/u,''),W/2,y)}
  c.fillStyle=V('--mut');c.font='500 26px '+SAN;if('letterSpacing' in c)c.letterSpacing='4px';c.fillText('DASHBOARD LITERÁRIO',W/2,1868);if('letterSpacing' in c)c.letterSpacing='0px';
- return new Promise(res=>cv.toBlob(b=>res(b),'image/png'))}
+ if(fixed)save();return new Promise(res=>cv.toBlob(b=>res(b),'image/png'))}
 async function retroImg(){const R=document.getElementById('rg');R.innerHTML='<div class="empty">Gerando imagem…</div>';
  try{RBLOB=await drawRetro()}catch(e){RBLOB=null}
  if(!RBLOB){R.innerHTML='<div class="empty">Não consegui gerar a imagem neste navegador.</div><div class="row" style="margin-top:12px"><button style="margin-left:auto" onclick="retro()">Voltar</button></div>';return}
- const u=URL.createObjectURL(RBLOB),f=new File([RBLOB],'retrospectiva-'+S.y+'.png',{type:'image/png'}),can=!!(navigator.canShare&&navigator.canShare({files:[f]}));
- R.innerHTML=`<h3 class="serif" style="margin:0;font-size:26px">Sua retrospectiva em imagem</h3><img src="${u}" alt="Retrospectiva ${S.y}" style="width:100%;max-width:340px;display:block;margin:12px auto 0;border-radius:14px;border:1px solid var(--line)"><p style="color:var(--mut);font-size:12px;text-align:center;margin:8px 0 0">Formato vertical 1080×1920, ideal para Stories. Para Reels, use a imagem como fundo de um vídeo. Se o botão não funcionar, segure a imagem para salvar.</p><div class="row" style="margin-top:12px;flex-wrap:wrap">${can?'<button class="pri" onclick="shareRetro()">Compartilhar</button>':''}<button class="${can?'':'pri'}" onclick="dlRetro()">Baixar imagem</button><button style="margin-left:auto" onclick="retro()">Voltar</button></div>`}
+ const nt=(RST.none?'<p style="color:var(--mut);font-size:12px;margin:8px 0 0">📕 '+RST.none+(RST.none>1?' livros ficaram':' livro ficou')+' sem capa na imagem. Adicione em ✎ → 🔎 Buscar online, ou em 🗂 Coleções → 🖼 Capas.</p>':'')+(RST.blocked?'<p style="color:var(--rose);font-size:12px;margin:8px 0 0">⚠️ '+RST.blocked+(RST.blocked>1?' capas vêm':' capa vem')+' da internet e o navegador não deixa colocá-'+(RST.blocked>1?'las':'la')+' na imagem. Baixe a capa e envie pela galeria (✎ → Escolher capa).</p>':'');const u=URL.createObjectURL(RBLOB),f=new File([RBLOB],'retrospectiva-'+S.y+'.png',{type:'image/png'}),can=!!(navigator.canShare&&navigator.canShare({files:[f]}));
+ R.innerHTML=`<h3 class="serif" style="margin:0;font-size:26px">Sua retrospectiva em imagem</h3><img src="${u}" alt="Retrospectiva ${S.y}" style="width:100%;max-width:340px;display:block;margin:12px auto 0;border-radius:14px;border:1px solid var(--line)"><p style="color:var(--mut);font-size:12px;text-align:center;margin:8px 0 0">Formato vertical 1080×1920, ideal para Stories. Para Reels, use a imagem como fundo de um vídeo. Se o botão não funcionar, segure a imagem para salvar.</p>${nt}<div class="row" style="margin-top:12px;flex-wrap:wrap">${can?'<button class="pri" onclick="shareRetro()">Compartilhar</button>':''}<button class="${can?'':'pri'}" onclick="dlRetro()">Baixar imagem</button><button style="margin-left:auto" onclick="retro()">Voltar</button></div>`}
 async function shareRetro(){if(!RBLOB)return;try{await navigator.share({files:[new File([RBLOB],'retrospectiva-'+S.y+'.png',{type:'image/png'})],title:'Meu ano em livros '+S.y})}catch(e){}}
 function dlRetro(){if(!RBLOB)return;const a=document.createElement('a');a.href=URL.createObjectURL(RBLOB);a.download='retrospectiva-'+S.y+'.png';document.body.appendChild(a);a.click();a.remove()}
 function fm(){const ph=val('ff')==='p';document.getElementById('lpt').textContent=ph?'Página atual':'% lido'}
