@@ -198,7 +198,7 @@ ${ban}<section class="card hero c8" id="hero"><small translate="no">${date}</sma
 ${n>=d.goal?`<div class="goal" style="color:var(--gold);margin:6px 0 0">🎉 Meta batida${n>d.goal?' · +'+(n-d.goal)+' além':''}!</div>`:''}
 <div class="goal">meta <input type="number" min="1" value="${d.goal}" onchange="D().goal=Math.max(1,+this.value||1);save();render()"> livros</div></section>
 <section class="card c5" id="lendo"><h2>Lendo agora <button onclick="bk(null,'l')">+ Livro</button></h2>${nw}</section>
-<section class="card c7" id="tropes"><h2>Clichês do momento</h2><div class="chips">${Object.entries(d.tr).map(([k,v])=>`<div class="chip">${esc(k)}<button onclick="tr('${esc(k).replace(/'/g,"\\'")}',-1)">−</button><b>${v}</b><button onclick="tr('${esc(k).replace(/'/g,"\\'")}',1)">+</button></div>`).join('')}</div>${add('nc','Novo clichê…','addTr()')}</section>
+<section class="card c7" id="tropes"><h2>Clichês do momento <span><button onclick="trEdit()">${TE?'✓ Pronto':'✎ Editar'}</button>${(S.d[S.y-1]&&Object.keys(S.d[S.y-1].tr||{}).length)?' <button id="ctp" onclick="trPrev()">↻ Repetir '+(S.y-1)+'</button>':''}</span></h2><div class="chips">${Object.entries(d.tr).map(([k,v],i)=>TE?`<div class="chip"><input value="${esc(k)}" onchange="trRen(${i},this.value)" style="width:170px;padding:4px 8px"><b>${v}</b><button onclick="trDel(${i})">×</button></div>`:`<div class="chip">${esc(k)}<button onclick="tr(${i},-1)">−</button><b>${v}</b><button onclick="tr(${i},1)">+</button></div>`).join('')}</div>${add('nc','Novo clichê…','addTr()')}</section>
 <section class="card c4" id="desafios"><h2>Desafios <span>${d.ch.filter(x=>x.d).length}/${d.ch.length}</span></h2><div class="row" style="margin:0 0 10px;flex-wrap:wrap"><button onclick="chl()">📋 Lista</button>${(S.d[S.y-1]&&(S.d[S.y-1].ch||[]).length)?'<button id="cprv" onclick="chPrev()">↻ Repetir '+(S.y-1)+'</button>':''}</div>${ul(d.ch,'ch',(x,i)=>`<input type="checkbox" style="width:auto" ${x.d?'checked':''} onchange="D().ch[${i}].d=this.checked;save();render()">`)}${add('cc','Novo desafio…','addL(\'ch\',\'cc\')')}</section>
 <section class="card c4" id="tbr"><h2>TBR <span>${S.y===Y0?'<button id="cb" onclick="carry()" title="Levar o TBR para o próximo ano">→ '+Y1+'</button> ':''}<button onclick="imp()">📋 Lista</button> <button onclick="bk(null,'q')">+ Livro</button></span></h2>${tl}</section>
 ${quotes(d)}
@@ -298,7 +298,7 @@ function retro(){
   d.q.length?T('Frases guardadas',`<div class="big serif">${d.q.length}</div>${lastQ?`<q class="serif" style="font-size:16px;display:block;margin-top:8px">\u201c${esc(lastQ.t)}\u201d</q>`:''}`,0):''
  ].join('');
  const R=document.getElementById('rg');
- R.innerHTML=`<h3 class="serif" style="margin:0;font-size:32px;line-height:1.1">Seu ano em livros <em style="color:var(--rose)">${S.y}</em>${NM()?' \u00b7 '+esc(NM()):''}</h3>${n||ch.length||days.length?`<div class="rg">${body}</div>`:'<div class="empty">A retrospectiva se forma conforme voc\u00ea registra leituras, desafios e dias de leitura \u2726</div>'}<div class="row" style="margin-top:16px"><button style="margin-left:auto" onclick="document.getElementById('rg').close()">Fechar</button></div>`;R.showModal()}
+ R.innerHTML=`<h3 class="serif" style="margin:0;font-size:32px;line-height:1.1">Seu ano em livros <em style="color:var(--rose)">${S.y}</em>${NM()?' \u00b7 '+esc(NM()):''}</h3>${n||ch.length||days.length?`<div class="rg">${body}</div>`:'<div class="empty">A retrospectiva se forma conforme voc\u00ea registra leituras, desafios e dias de leitura \u2726</div>'}<div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="pri" onclick="retroImg()">📸 Gerar imagem</button><button style="margin-left:auto" onclick="document.getElementById('rg').close()">Fechar</button></div>`;if(!R.open)R.showModal()}
 let DBC=null,PT=null,BUSY=false;const CVP={},CVC={};
 const cst=t=>['cs','cs2'].forEach(i=>{const e=document.getElementById(i);if(e)e.textContent=t});
 function push(){if(!DBC)return;clearTimeout(PT);cst('\u23f3 salvando\u2026');PT=setTimeout(doPush,1500)}
@@ -435,12 +435,68 @@ function welcome(){S.welcomed=1;save();
 <p style="color:var(--mut);margin:12px 0 0;font-size:12px">💾 Seus dados ficam s\u00f3 neste aparelho. Fa\u00e7a backup de vez em quando em \u2699 Ajustes.</p>
 <div class="row" style="margin-top:12px"><button class="pri" style="margin-left:auto" autofocus onclick="dg.close()">Come\u00e7ar</button></div>`;if(!dg.open)dg.showModal()}
 function bkMark(){S.lastBackup=Date.now();save();render()}
+let RBLOB=null;
+function loadImg(src){return new Promise(res=>{const i=new Image();if(!/^data:/.test(src))i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src})}
+function rrect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function wrapTxt(c,t,x,y,mw,lh,max){const w=String(t).split(' ');let l='',n=0;const out=[];w.forEach(p=>{const tl=l?l+' '+p:p;if(c.measureText(tl).width>mw&&l){out.push(l);l=p}else l=tl});out.push(l);out.slice(0,max).forEach((s,i)=>c.fillText(i===max-1&&out.length>max?s+'…':s,x,y+i*lh));return Math.min(out.length,max)}
+async function drawRetro(){
+ const d=D(),f=d.bk.filter(b=>b.s==='f'),n=f.length,g=d.goal||24,pct=Math.round(n/g*100),ov=n>g?((n/g-1)%1||1):0,isN=b=>b.f&&b.f!=='p';
+ const pages=f.reduce((a,b)=>a+(isN(b)?(+b.tot||0):(+b.tot||+b.p||0)),0),days=Object.keys(d.days).filter(k=>d.days[k]).length;
+ const ch=d.ch.filter(x=>x.d),cnt={};d.mo.forEach(x=>cnt[x.e]=(cnt[x.e]||0)+1);
+ const te=EMO.filter(e=>cnt[e[1]]).sort((a,b)=>cnt[b[1]]-cnt[a[1]]).slice(0,3),tp=Object.entries(d.tr).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1])[0];
+ const cs=getComputedStyle(document.documentElement),V=k=>cs.getPropertyValue(k).trim();
+ try{await Promise.all([document.fonts.load('600 120px "Cormorant Garamond"'),document.fonts.load('italic 500 90px "Cormorant Garamond"'),document.fonts.load('400 40px Inter')])}catch(e){}
+ const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const SER='"Cormorant Garamond",Georgia,serif',SAN='Inter,system-ui,sans-serif';
+ let gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,V('--bg'));gr.addColorStop(1,V('--card2'));c.fillStyle=gr;c.fillRect(0,0,W,H);
+ let rg=c.createRadialGradient(W/2,760,40,W/2,760,720);rg.addColorStop(0,V('--wine')+'55');rg.addColorStop(1,'transparent');c.fillStyle=rg;c.fillRect(0,0,W,H);
+ c.strokeStyle=V('--line');c.lineWidth=3;rrect(c,36,36,W-72,H-72,56);c.stroke();
+ c.textAlign='center';c.textBaseline='alphabetic';
+ c.fillStyle=V('--mut');c.font='500 34px '+SAN;if('letterSpacing' in c)c.letterSpacing='10px';c.fillText('MEU ANO EM LIVROS',W/2,150);if('letterSpacing' in c)c.letterSpacing='0px';
+ c.fillStyle=V('--gold');c.font='600 230px '+SER;c.fillText(String(S.y),W/2,360);
+ if(NM()){c.fillStyle=V('--rose');c.font='italic 500 84px '+SER;c.fillText(NM(),W/2,460)}
+ const cx=W/2,cy=760,R=190,C2=2*Math.PI;
+ c.lineCap='round';c.lineWidth=40;c.strokeStyle=V('--card');c.beginPath();c.arc(cx,cy,R,0,C2);c.stroke();
+ const arc=(fr,col)=>{if(fr<=0)return;c.strokeStyle=col;c.beginPath();c.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+C2*Math.min(1,fr));c.stroke()};
+ arc(Math.min(1,pct/100),V('--gold'));if(ov)arc(ov,V('--rose'));
+ c.fillStyle=V('--tx');c.font='600 120px '+SER;c.fillText(n+'/'+g,cx,cy+22);c.fillStyle=V('--mut');c.font='500 40px '+SAN;c.fillText(pct+'%'+(pct>=100?'  🎉':''),cx,cy+86);
+ const st=[[n,n===1?'livro':'livros'],[pages,'páginas']];if(days)st.push([days,'dias de leitura']);
+ const sw=W/(st.length+1);st.forEach((s,i)=>{const x=sw*(i+1);c.fillStyle=V('--gold');c.font='600 110px '+SER;c.fillText(Number(s[0]).toLocaleString('pt-BR'),x,1100);c.fillStyle=V('--mut');c.font='500 32px '+SAN;c.fillText(s[1],x,1148)});
+ // capas
+ const last=f.slice(-10),cw=143,chh=200,gap=40,cols=5,x0=(W-(cols*cw+(cols-1)*gap))/2;
+ for(let i=0;i<last.length;i++){const b=last[i],col=i%cols,row=Math.floor(i/cols),x=x0+col*(cw+gap),y=1200+row*(chh+24);
+  c.save();rrect(c,x,y,cw,chh,10);c.clip();const im=b.c?await loadImg(b.c):null;
+  if(im){const k=Math.max(cw/im.width,chh/im.height),w=im.width*k,h=im.height*k;c.drawImage(im,x+(cw-w)/2,y+(chh-h)/2,w,h)}
+  else{c.fillStyle=PAL[i%PAL.length];c.fillRect(x,y,cw,chh);c.fillStyle='#ffffffcc';c.font='500 22px '+SAN;wrapTxt(c,b.t,x+cw/2,y+chh/2-10,cw-24,28,4)}
+  c.restore();c.strokeStyle='#00000055';c.lineWidth=2;rrect(c,x,y,cw,chh,10);c.stroke()}
+ if(n>10){c.fillStyle=V('--mut');c.font='500 30px '+SAN;c.fillText('+ '+(n-10)+' livros',W/2,1200+2*(chh+24)+44)}
+ // destaques
+ let y=1765;c.fillStyle=V('--tx');
+ const bits=[];if(ch.length)bits.push('⚔ '+ch.length+'/'+d.ch.length+' desafios');if(te.length)bits.push(te.map(e=>e[0]).join(' '));
+ if(bits.length){c.font='500 40px '+SAN;c.fillText(bits.join('   ·   '),W/2,y);y+=56}
+ if(tp){c.fillStyle=V('--mut');c.font='italic 500 40px '+SER;c.fillText('clichê do ano: '+tp[0].replace(/^[^\p{L}\p{N}]+/u,''),W/2,y)}
+ c.fillStyle=V('--mut');c.font='500 26px '+SAN;if('letterSpacing' in c)c.letterSpacing='4px';c.fillText('DASHBOARD LITERÁRIO',W/2,1868);if('letterSpacing' in c)c.letterSpacing='0px';
+ return new Promise(res=>cv.toBlob(b=>res(b),'image/png'))}
+async function retroImg(){const R=document.getElementById('rg');R.innerHTML='<div class="empty">Gerando imagem…</div>';
+ try{RBLOB=await drawRetro()}catch(e){RBLOB=null}
+ if(!RBLOB){R.innerHTML='<div class="empty">Não consegui gerar a imagem neste navegador.</div><div class="row" style="margin-top:12px"><button style="margin-left:auto" onclick="retro()">Voltar</button></div>';return}
+ const u=URL.createObjectURL(RBLOB),f=new File([RBLOB],'retrospectiva-'+S.y+'.png',{type:'image/png'}),can=!!(navigator.canShare&&navigator.canShare({files:[f]}));
+ R.innerHTML=`<h3 class="serif" style="margin:0;font-size:26px">Sua retrospectiva em imagem</h3><img src="${u}" alt="Retrospectiva ${S.y}" style="width:100%;max-width:340px;display:block;margin:12px auto 0;border-radius:14px;border:1px solid var(--line)"><p style="color:var(--mut);font-size:12px;text-align:center;margin:8px 0 0">Formato vertical 1080×1920, ideal para Stories. Para Reels, use a imagem como fundo de um vídeo. Se o botão não funcionar, segure a imagem para salvar.</p><div class="row" style="margin-top:12px;flex-wrap:wrap">${can?'<button class="pri" onclick="shareRetro()">Compartilhar</button>':''}<button class="${can?'':'pri'}" onclick="dlRetro()">Baixar imagem</button><button style="margin-left:auto" onclick="retro()">Voltar</button></div>`}
+async function shareRetro(){if(!RBLOB)return;try{await navigator.share({files:[new File([RBLOB],'retrospectiva-'+S.y+'.png',{type:'image/png'})],title:'Meu ano em livros '+S.y})}catch(e){}}
+function dlRetro(){if(!RBLOB)return;const a=document.createElement('a');a.href=URL.createObjectURL(RBLOB);a.download='retrospectiva-'+S.y+'.png';document.body.appendChild(a);a.click();a.remove()}
 function fm(){const ph=val('ff')==='p';document.getElementById('lpt').textContent=ph?'Página atual':'% lido'}
 function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);CVR=c.toDataURL('image/jpeg',.8);document.getElementById('cp').innerHTML='<img src="'+CVR+'">'};im.src=r.result};r.readAsDataURL(f)}
 function sv(){const t=val('ft');if(!t){document.getElementById('ft').focus();return}const d=D(),o=EID?d.bk.find(x=>x.id===EID):{id:uid()};
  Object.assign(o,{t,a:val('fa'),tot:+val('fg')||0,p:val('ff')==='p'?(+val('fp')||0):Math.min(100,+val('fp')||0),f:val('ff'),s:val('fs'),c:CVR,vl:val('fv'),sr:val('fsr'),cl:val('fcl').split(',').map(x=>x.trim()).filter(Boolean),ow:[...document.querySelectorAll('#dg input.ow:checked')].map(x=>x.value)});if(!EID)d.bk.push(o);save();dg.close();render()}
 function rm(){const d=D();d.bk=d.bk.filter(x=>x.id!==EID);save();dg.close();render()}
-function tr(k,n){const t=D().tr;t[k]=Math.max(0,t[k]+n);save();render()}
+let TE=false;
+function tr(i,n){const t=D().tr,k=Object.keys(t)[i];if(k===undefined)return;t[k]=Math.max(0,t[k]+n);save();render()}
+function trEdit(){TE=!TE;render()}
+function trRen(i,v){v=v.trim();const d=D(),ks=Object.keys(d.tr);if(!v||(v!==ks[i]&&v in d.tr)){render();return}const o={};ks.forEach((k,j)=>{o[j===i?v:k]=d.tr[k]});d.tr=o;save();render()}
+function trDel(i){const d=D(),k=Object.keys(d.tr)[i];if(k===undefined)return;delete d.tr[k];save();render()}
+function trPrev(){const pv=S.d[S.y-1],d=D();if(!pv||!pv.tr)return;const dk=Object.keys(d.tr),pristine=dk.length===TROPES.length&&dk.every(k=>TROPES.includes(k))&&dk.every(k=>d.tr[k]===0);let n=0,rep=false;
+ if(pristine){d.tr={};Object.keys(pv.tr).forEach(k=>{d.tr[k]=0;n++});rep=true}else Object.keys(pv.tr).forEach(k=>{if(!(k in d.tr)){d.tr[k]=0;n++}});
+ save();render();const e=document.getElementById('ctp');if(e){e.textContent=n?'✓ '+(rep?'lista trazida':n+' trazidos'):'✓ já estão aqui';setTimeout(()=>{const x=document.getElementById('ctp');if(x)x.textContent='↻ Repetir '+(S.y-1)},2500)}}
 function addTr(){const t=val('nc');if(!t)return;if(!(t in D().tr))D().tr[t]=0;save();render()}
 function addL(k,id){const t=val(id);if(!t)return;D()[k].push({t});save();render()}
 function del(k,i){D()[k].splice(i,1);save();render()}

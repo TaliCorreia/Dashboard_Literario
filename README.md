@@ -88,6 +88,8 @@ Isso significa que:
 - **📖 Formato:** cada livro pode ser físico (progresso em páginas), ebook ou áudio (progresso em %). O total de páginas serve para as estatísticas.
 - **🏷️ Coleções:** no ✎ de cada livro, preencha **Série** e **Coleções** (separe por vírgula).
 - **⚔️ Desafios rápidos:** em **Desafios**, toque em **📋 Lista** para colar vários de uma vez (um por linha) ou em **↻ Repetir** para trazer os desafios do ano anterior, sem as marcações.
+- **🌹 Clichês editáveis:** toque em **✎ Editar** para renomear ou apagar clichês, e use **↻ Repetir** para trazer a lista do ano anterior com os contadores zerados.
+- **📸 Retrospectiva em imagem:** abra a **✨ Retrospectiva** e toque em **Gerar imagem** para criar uma arte vertical (1080×1920) com o seu ano. Dá para compartilhar ou baixar e postar nos Stories. Reels aceitam só vídeo, então use a imagem como fundo num vídeo.
 - **🗓️ Novo ano:** no TBR, o botão **→ 2027** leva os livros "quero ler" para o ano seguinte.
 
 ---
