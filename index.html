@@ -149,22 +149,30 @@ input,textarea,select{font-size:16px!important}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--wine);color:#fff;padding:10px 16px;border-radius:14px;font-size:13px;max-width:90vw;text-align:center}
 .shelf{display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-start;gap:14px 4px;min-height:98px;overflow:visible;padding:2px 4px 6px;border-bottom:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 90px,var(--line) 90px,var(--line) 96px,transparent 96px,transparent 102px)}
 .credit{grid-column:span 12;text-align:center;color:var(--mut);font-size:12px;padding:6px 0 10px;line-height:1.7}.credit b{color:var(--tx);font-weight:500}
+.pcs{display:flex;gap:6px;align-items:flex-end;padding:14px 2px 0}
+.pc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+.pc b{font:500 12px Inter,sans-serif;color:var(--mut);min-height:16px}
+.ps{display:flex;flex-direction:column-reverse;gap:2px;width:100%;max-width:40px;min-height:4px;border-bottom:3px solid var(--line);padding-bottom:2px}
+.ps i{display:block;width:100%;border-radius:3px;cursor:pointer}
+.pc span{font-size:11px;color:var(--mut);margin-top:6px}
+.pnote{margin-top:12px;font-size:13px;color:var(--mut)}
 </style></head>
 <body><header class="top serif"><i>♥</i>Dashboard literário<span id="cs2" style="font:11px Inter,sans-serif;color:var(--mut);margin-left:10px;margin-right:auto"></span></header><div class="app">
 <nav>
 <div class="logo"><i>♥</i><div><b class="serif">Meu Dashboard</b><small>literário</small></div></div>
 <a class="on" data-go="hero"><i>⌂</i><span>Início</span></a><a data-go="meta"><i>◎</i><span>Meta</span></a><a data-go="lendo"><i>📖</i><span>Lendo</span></a><a data-go="tropes"><i>🌹</i><span>Clichês</span></a><a data-go="mood"><i>💓</i><span>Sentimentos</span></a><a data-go="colecoes"><i>🗂</i><span>Coleções</span></a><a data-go="desafios"><i>⚔</i><span>Desafios</span></a><a data-go="tbr"><i>✦</i><span>TBR</span></a><a data-go="frases"><i>❝</i><span>Frases</span></a><a data-go="estante"><i>▥</i><span>Estante</span></a>
 <a onclick="retro()"><i>✨</i><span>Retrospectiva</span></a><a onclick="thm()"><i>🎨</i><span>Visual</span></a><a onclick="cfg()"><i>⚙</i><span>Ajustes</span></a><span id="cs" style="font-size:11px;color:var(--mut);padding:4px 10px;flex:none">📴 só neste aparelho</span>
-<div class="yr"><button id="y0"></button><button id="y1"></button></div>
+<div class="yr" id="yrs"></div>
 </nav>
 <main id="m"></main>
 </div>
 <dialog id="dg"></dialog><dialog id="rg" style="width:min(720px,94vw);max-height:90vh"></dialog>
 <script>
-const Y0=2026,Y1=2027,PAL=['#8e2c43','#3d5a49','#5b3a6b','#a8742f','#2f4a63','#6b2f2f','#4a3b2a'];
+const Y0=2026,Y1=2027,CY=new Date().getFullYear(),YMAX=Math.max(Y1,CY),PAL=['#8e2c43','#3d5a49','#5b3a6b','#a8742f','#2f4a63','#6b2f2f','#4a3b2a'];
 const TROPES=['Shadow daddy','Enemies to lovers','Prendeu a respiração','Só uma cama','Slow burn','Grumpy × sunshine'];
 const DN='';const NM=()=>S.name===undefined?DN:S.name;let S={y:Y0,d:{}};
 try{const r=localStorage.getItem('dl2');if(r)S=JSON.parse(r)}catch(e){}
+S.y=Math.min(Math.max(CY,Y0),YMAX);
 const nd=y=>({goal:24,bk:[],tr:Object.fromEntries(TROPES.map(t=>[t,0])),ch:[],q:[],days:{}});
 const EMO=[['😌','Alívio'],['❤️','Amor'],['😣','Angústia'],['😭','Choro'],['🔥','Desejo'],['😰','Desespero'],['🌱','Esperança'],['🤩','Excitação'],['🪞','Identificação'],['😨','Medo'],['🤢','Nojo'],['🌀','Obsessão'],['💢','Ódio'],['💋','Paixão'],['😤','Raiva'],['🤔','Reflexão'],['🏔️','Superação'],['😲','Surpresa'],['⚡','Tensão'],['😢','Tristeza']],MO0={};let MB='all';
 const uid=()=>'b'+Date.now()+Math.floor(Math.random()*1e3);
@@ -201,15 +209,15 @@ ${n>=d.goal?`<div class="goal" style="color:var(--gold);margin:6px 0 0">🎉 Met
 <section class="card c5" id="lendo"><h2>Lendo agora <button onclick="bk(null,'l')">+ Livro</button></h2>${nw}</section>
 <section class="card c7" id="tropes"><h2>Clichês do momento <span><button onclick="trEdit()">${TE?'✓ Pronto':'✎ Editar'}</button>${(S.d[S.y-1]&&Object.keys(S.d[S.y-1].tr||{}).length)?' <button id="ctp" onclick="trPrev()">↻ Repetir '+(S.y-1)+'</button>':''}</span></h2><div class="chips">${Object.entries(d.tr).map(([k,v],i)=>TE?`<div class="chip"><input value="${esc(k)}" onchange="trRen(${i},this.value)" style="width:170px;padding:4px 8px"><b>${v}</b><button onclick="trDel(${i})">×</button></div>`:`<div class="chip">${esc(k)}<button onclick="tr(${i},-1)">−</button><b>${v}</b><button onclick="tr(${i},1)">+</button></div>`).join('')}</div>${add('nc','Novo clichê…','addTr()')}</section>
 <section class="card c4" id="desafios"><h2>Desafios <span>${d.ch.filter(x=>x.d).length}/${d.ch.length}</span></h2><div class="row" style="margin:0 0 10px;flex-wrap:wrap"><button onclick="chl()">📋 Lista</button>${(S.d[S.y-1]&&(S.d[S.y-1].ch||[]).length)?'<button id="cprv" onclick="chPrev()">↻ Repetir '+(S.y-1)+'</button>':''}</div>${ul(d.ch,'ch',(x,i)=>`<input type="checkbox" style="width:auto" ${x.d?'checked':''} onchange="D().ch[${i}].d=this.checked;save();render()">`)}${add('cc','Novo desafio…','addL(\'ch\',\'cc\')')}</section>
-<section class="card c4" id="tbr"><h2>TBR <span>${S.y===Y0?'<button id="cb" onclick="carry()" title="Levar o TBR para o próximo ano">→ '+Y1+'</button> ':''}<button onclick="imp()">📋 Lista</button> <button onclick="bk(null,'q')">+ Livro</button></span></h2>${tl}</section>
+<section class="card c4" id="tbr"><h2>TBR <span>${S.y<YMAX?'<button id="cb" onclick="carry()" title="Levar o TBR para o próximo ano">→ '+(S.y+1)+'</button> ':''}<button onclick="imp()">📋 Lista</button> <button onclick="bk(null,'q')">+ Livro</button></span></h2>${tl}</section>
 ${quotes(d)}
-${mh}${colec(d)}<section class="card c12" id="estante"><h2>Estante ${S.y} <span><button onclick="bk(null,'f')">+ Livro lido</button> &nbsp;${n} ${n===1?'lido':'lidos'}</span></h2><div class="shelf">${sh}</div></section>
+${mh}${colec(d)}${pilhas(d)}<section class="card c12" id="estante"><h2>Estante ${S.y} <span><button onclick="bk(null,'f')">+ Livro lido</button> &nbsp;${n} ${n===1?'lido':'lidos'}</span></h2><div class="shelf">${sh}</div></section>
 <footer class="credit"><b>Dashboard Literário · Viciados em Leitura</b><br>Feito por Tali Correia</footer>`;
- y0.textContent=Y0;y1.textContent=Y1;y0.className=S.y===Y0?'pri':'';y1.className=S.y===Y1?'pri':'';
+ document.getElementById('yrs').innerHTML=Array.from({length:YMAX-Y0+1},(_,i)=>Y0+i).map(y=>`<button class="${S.y===y?'pri':''}" onclick="setY(${y})">${y}</button>`).join('');
 }
 function tg(k){const d=D();d.days[k]=!d.days[k];save();render()}
 function pg(id,n){const o=D().bk.find(x=>x.id===id);const m=o.f&&o.f!=='p'?100:o.tot;o.p=Math.max(0,m?Math.min(m,o.p+n):o.p+n);save();render()}
-function fin(id){const o=D().bk.find(x=>x.id===id);o.s='f';if(o.f&&o.f!=='p')o.p=100;else if(o.tot)o.p=o.tot;save();render()}
+function fin(id){const o=D().bk.find(x=>x.id===id);o.s='f';o.e=tdy();if(o.f&&o.f!=='p')o.p=100;else if(o.tot)o.p=o.tot;save();render()}
 function go(id){D().bk.find(x=>x.id===id).s='l';save();render()}
 let CVR='',EID=null;
 function bk(id,st){const o=id?D().bk.find(x=>x.id===id):{t:'',a:'',tot:'',p:0,s:st||'l'};EID=id;CVR=o.c||'';
@@ -218,7 +226,7 @@ function bk(id,st){const o=id?D().bk.find(x=>x.id===id):{t:'',a:'',tot:'',p:0,s:
 <label>Título<input id="ft" value="${esc(o.t)}"></label><label>Autora<input id="fa" value="${esc(o.a||'')}"></label>
 <label>Formato<select id="ff" onchange="fm()"><option value="p" ${(o.f||'p')==='p'?'selected':''}>📖 Físico</option><option value="e" ${o.f==='e'?'selected':''}>📱 Ebook</option><option value="a" ${o.f==='a'?'selected':''}>🎧 Audiolivro</option></select></label><div class="two"><label id="lg">Páginas totais<input id="fg" type="number" min="0" value="${o.tot||''}"></label><label><span id="lpt">Página atual</span><input id="fp" type="number" min="0" value="${o.p||0}"></label></div>
 <label>Série<input id="fsr" value="${esc(o.sr||'')}"></label><label>Volume<input id="fv" value="${esc(o.vl||'')}"></label><label>Coleções (separe por vírgula)<input id="fcl" value="${esc((o.cl||[]).join(', '))}"></label><label>Tenho</label><div class="sc" style="margin-top:6px">${[['p','📖 Físico'],['e','📱 Ebook'],['a','🎧 Áudio']].map(x=>`<label style="display:flex;gap:6px;align-items:center;margin:0;text-transform:none;letter-spacing:0;font-size:13px;color:var(--tx)"><input type="checkbox" class="ow" value="${x[0]}" ${(o.ow||[]).includes(x[0])?'checked':''} style="width:auto">${x[1]}</label>`).join('')}</div>
-<label>Status<select id="fs"><option value="l" ${o.s==='l'?'selected':''}>📖 Lendo</option><option value="f" ${o.s==='f'?'selected':''}>✅ Lido</option><option value="q" ${o.s==='q'?'selected':''}>🕯️ Quero ler</option></select></label>
+${S.y>=2027?`<label>Terminei em<input type="date" id="fe" value="${o.e||''}"></label>`:''}<label>Status<select id="fs"><option value="l" ${o.s==='l'?'selected':''}>📖 Lendo</option><option value="f" ${o.s==='f'?'selected':''}>✅ Lido</option><option value="q" ${o.s==='q'?'selected':''}>🕯️ Quero ler</option></select></label>
 <div class="row" style="margin-top:18px">${id?'<button onclick="rm()">🗑</button>':''}<button style="margin-left:auto" onclick="dg.close()">Cancelar</button><button class="pri" onclick="sv()">Salvar</button></div>`;dg.showModal();fm()}
 function sc(id){MB=id;render()}
 function mo(name){const d=D();let b=MB==='all'?d.bk.find(x=>x.s==='l'):d.bk.find(x=>x.id===MB);if(!b)return;const pr=b.s==='l'?((b.f&&b.f!=='p')?b.p:(b.tot?Math.round(b.p/b.tot*100):null)):null;d.mo.push({b:b.id,e:name,pr});save();render()}
@@ -286,13 +294,14 @@ function retro(){
  const ring=`<div class="ringw"><svg viewBox="0 0 140 140" style="width:130px;height:130px;transform:rotate(-90deg)"><circle cx="70" cy="70" r="60" fill="none" stroke="var(--card)" stroke-width="12"/><circle cx="70" cy="70" r="60" fill="none" stroke="var(--gold)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,pct/100))}"/>${ov?`<circle cx="70" cy="70" r="60" fill="none" stroke="var(--rose)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-ov)}"/>`:''}</svg><div class="t"><b class="serif">${n}/${g}</b><span>${pct}%</span></div></div>`;
  const fmt=n?[['p','\ud83d\udcd6 F\u00edsico'],['e','\ud83d\udcf1 Ebook'],['a','\ud83c\udfa7 \u00c1udio']].map(x=>`<div class="fmt"><span>${x[1]}</span><div class="bar"><i style="width:${fc[x[0]]/n*100}%"></i></div><b>${fc[x[0]]}</b></div>`).join(''):'';
  const shelf=f.map((b,i)=>b.c?`<div class="cv" onclick="rbk('${b.id}')" title="${esc(b.t)}"><img src="${b.c}"></div>`:`<div class="cv" onclick="rbk('${b.id}')" title="${esc(b.t)}" style="background:${PAL[i%PAL.length]}">${esc(b.t.slice(0,28))}</div>`).join('');
- const lastQ=d.q.length?d.q[d.q.length-1]:null;
+ const lastQ=d.q.length?d.q[d.q.length-1]:null,ps=pstats(d);
  const body=[
   T('Meta '+S.y,ring),
   T('P\u00e1ginas lidas',`<div class="big serif">${pages}</div><small style="margin:8px 0 0">${n} livro${n===1?'':'s'} conclu\u00eddo${n===1?'':'s'}</small>`),
   n?T('Formatos',fmt):'',
   days.length?T('Dias de leitura',`<div class="big serif">${days.length}</div><div class="mini">${mc.map(c=>`<i style="height:${5+c/mxm*45}px"></i>`).join('')}</div><div class="ml">${'JFMAMJJASOND'.split('').map(x=>`<span>${x}</span>`).join('')}</div>`):'',
   d.ch.length?T('Desafios cumpridos',`<div class="big serif">${ch.length}<span style="font-size:22px;color:var(--mut)">/${d.ch.length}</span></div><div class="bar"><i style="width:${ch.length/d.ch.length*100}%"></i></div><div class="chips">${ch.map(x=>`<div class="chip" style="padding:5px 12px">\u2713 ${esc(x.t)}${x.b?' \u00b7 <i style="color:var(--mut)">'+esc(x.b)+'</i>':''}</div>`).join('')}</div>`,1):'',
+  ps.dt.length?T('Livros por mês',`<div class="pcs">${pcols(ps)}</div>${pnote(ps)}`,1):'',
   n?T('Sua estante',`<div class="shelf">${shelf}</div>`,1):'',
   te.length?T('Sentimentos do ano',`<div class="big3">${te.map(e=>`<div>${e[0]}<b>${e[1]} \u00b7 ${cnt[e[1]]}x</b></div>`).join('')}</div>${hbk?`<small style="margin:12px 0 0">Livro mais intenso: ${esc(hbk.t)}</small>`:''}`):'',
   tp?T('Clich\u00ea do ano',`<div class="serif" style="font-size:24px;line-height:1.15">${esc(tp[0])}</div><small style="margin:8px 0 0">${tp[1]}x</small>`):'',
@@ -311,7 +320,7 @@ async function doPush(){if(!DBC)return;if(BUSY){PT=setTimeout(doPush,800);return
 function applyRemote(x){let o;try{o=JSON.parse(x.j)}catch(e){return}
  const loc={};for(const y in S.d)for(const b of(S.d[y].bk||[]))if(b.c)loc[b.id]=b.c;
  for(const y in o.d)for(const b of(o.d[y].bk||[])){if(!b.c){const c=CVC[b.id]||loc[b.id];if(c)b.c=c}delete b.hc}
- o.ts=x.ts;S=o;try{localStorage.setItem('dl2',JSON.stringify(S))}catch(e){}cst('\u2601\ufe0f sincronizado');render()}
+ o.ts=x.ts;o.y=S.y;S=o;try{localStorage.setItem('dl2',JSON.stringify(S))}catch(e){}cst('\u2601\ufe0f sincronizado');render()}
 async function initSync(){try{
  const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return;
  const id=await u.id();if(!id)return;
@@ -468,15 +477,20 @@ async function drawRetro(){RST={none:0,blocked:0};let fixed=false;
  const st=[[n,n===1?'livro':'livros'],[pages,'páginas']];if(days)st.push([days,'dias de leitura']);
  const sw=W/(st.length+1);st.forEach((s,i)=>{const x=sw*(i+1);c.fillStyle=V('--gold');c.font='600 110px '+SER;c.fillText(Number(s[0]).toLocaleString('pt-BR'),x,1100);c.fillStyle=V('--mut');c.font='500 32px '+SAN;c.fillText(s[1],x,1148)});
  // capas
- const last=f.slice(-10),cw=143,chh=200,gap=40,cols=5,x0=(W-(cols*cw+(cols-1)*gap))/2;
- for(let i=0;i<last.length;i++){const b=last[i],col=i%cols,row=Math.floor(i/cols),x=x0+col*(cw+gap),y=1190+row*(chh+24);
+ const ps=pstats(d),CH=ps.dt.length>0;
+ if(CH){const unit=Math.min(24,Math.floor(185/ps.mx)),bw=54,bgp=22,x00=(W-(12*bw+11*bgp))/2,base=1432;
+  c.strokeStyle=V('--line');c.lineWidth=3;c.lineCap='butt';c.beginPath();c.moveTo(x00-10,base+3);c.lineTo(W-x00+10,base+3);c.stroke();
+  ps.by.forEach((a,m)=>{const x=x00+m*(bw+bgp);a.forEach((b,i)=>{c.fillStyle=PAL[(i+m)%PAL.length];rrect(c,x,base-(i+1)*unit+2,bw,unit-4,5);c.fill()});
+   c.fillStyle=V('--mut');c.font='500 26px '+SAN;if(a.length)c.fillText(String(a.length),x+bw/2,base-a.length*unit-8);c.fillText('JFMAMJJASOND'[m],x+bw/2,base+40)})}
+ const top=CH?1510:1190,last=f.slice(CH?-5:-10),cw=CH?120:143,chh=CH?165:200,gap=CH?36:40,cols=5,x0=(W-(cols*cw+(cols-1)*gap))/2;
+ for(let i=0;i<last.length;i++){const b=last[i],col=i%cols,row=Math.floor(i/cols),x=x0+col*(cw+gap),y=top+row*(chh+24);
   c.save();rrect(c,x,y,cw,chh,10);c.clip();if(b.c&&!/^data:/.test(b.c)){const u2=await cvGet(b.c);if(/^data:/.test(u2)){b.c=u2;fixed=true}}const im=b.c?await loadImg(b.c):null;if(!b.c)RST.none++;else if(!im)RST.blocked++;
   if(im){const k=Math.max(cw/im.width,chh/im.height),w=im.width*k,h=im.height*k;c.drawImage(im,x+(cw-w)/2,y+(chh-h)/2,w,h)}
   else{c.fillStyle=PAL[i%PAL.length];c.fillRect(x,y,cw,chh);c.fillStyle='#ffffffcc';c.font='500 22px '+SAN;wrapTxt(c,b.t,x+cw/2,y+chh/2-10,cw-24,28,4)}
   c.restore();c.strokeStyle='#00000055';c.lineWidth=2;rrect(c,x,y,cw,chh,10);c.stroke()}
- if(n>10){c.fillStyle=V('--mut');c.font='500 30px '+SAN;c.fillText('+ '+(n-10)+' livros',W/2,1190+2*(chh+24)+38)}
+ if(n>last.length){c.fillStyle=V('--mut');c.font='500 30px '+SAN;c.fillText('+ '+(n-last.length)+' livros',W/2,CH?top+chh+44:top+2*(chh+24)+38)}
  // destaques
- let y=1730;c.fillStyle=V('--tx');
+ let y=CH?1756:1730;c.fillStyle=V('--tx');
  const bits=[];if(ch.length)bits.push('⚔ '+ch.length+'/'+d.ch.length+' desafios');if(te.length)bits.push(te.map(e=>e[0]).join(' '));
  if(bits.length){c.font='500 40px '+SAN;c.fillText(bits.join('   ·   '),W/2,y);y+=56}
  if(tp){c.fillStyle=V('--mut');c.font='italic 500 40px '+SER;c.fillText('clichê do ano: '+tp[0].replace(/^[^\p{L}\p{N}]+/u,''),W/2,y)}
@@ -490,10 +504,20 @@ async function retroImg(){const R=document.getElementById('rg');R.innerHTML='<di
 async function shareRetro(){if(!RBLOB)return;try{await navigator.share({files:[new File([RBLOB],'retrospectiva-'+S.y+'.png',{type:'image/png'})],title:'Meu ano em livros '+S.y})}catch(e){}}
 function dlRetro(){if(!RBLOB)return;const a=document.createElement('a');a.href=URL.createObjectURL(RBLOB);a.download='retrospectiva-'+S.y+'.png';document.body.appendChild(a);a.click();a.remove()}
 function rbk(id){document.getElementById('rg').close();bk(id)}
+const tdy=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const MESN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function pstats(d){const f=d.bk.filter(b=>b.s==='f'),dt=f.filter(b=>S.y>=2027&&b.e&&b.e.slice(0,4)===String(S.y)),by=Array.from({length:12},()=>[]);dt.forEach(b=>by[+b.e.slice(5,7)-1].push(b));
+ const mx=Math.max(1,...by.map(a=>a.length)),best=by.reduce((bi,a,i)=>a.length>by[bi].length?i:bi,0),now=new Date(),lm=by.reduce((l,a2,i)=>a2.length?i:l,0)+1,el=S.y===now.getFullYear()?Math.max(now.getMonth()+1,lm):12;
+ return{f,dt,by,mx,best,und:f.length-dt.length,avg:(dt.length/el).toFixed(1).replace('.',',')}}
+function pcols(ps){const unit=Math.min(16,Math.floor(150/ps.mx));return ps.by.map((a,m)=>`<div class="pc"><b>${a.length||''}</b><div class="ps">${a.map((b,i)=>`<i title="${esc(b.t)}" onclick="bk('${b.id}')" style="height:${unit-2}px;background:${PAL[(i+m)%PAL.length]}"></i>`).join('')}</div><span>${'JFMAMJJASOND'[m]}</span></div>`).join('')}
+function pnote(ps){const bn=ps.by[ps.best].length,mn=MESN[ps.best];return(ps.dt.length?`<div class="pnote">🔥 Mês mais produtivo: ${mn.charAt(0).toUpperCase()+mn.slice(1)} · ${bn} livro${bn>1?'s':''} · média de ${ps.avg} por mês</div>`:'')+(ps.und?`<div class="pnote">🗓️ ${ps.und} livro${ps.und>1?'s':''} lido${ps.und>1?'s':''} sem data de término. Defina em ✎ → Terminei em.</div>`:'')}
+function pilhas(d){if(S.y<2027)return'';const ps=pstats(d);if(!ps.f.length)return'';return`<section class="card c12" id="pilhas"><h2>Pilhas do ano <span>${ps.dt.length} com data</span></h2><div class="pcs">${pcols(ps)}</div>${pnote(ps)}</section>`}
+function setY(y){S.y=y;save();render()}
 function fm(){const ph=val('ff')==='p';document.getElementById('lpt').textContent=ph?'Página atual':'% lido'}
 function pick(f){if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,260/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);CVR=c.toDataURL('image/jpeg',.8);document.getElementById('cp').innerHTML='<img src="'+CVR+'">'};im.src=r.result};r.readAsDataURL(f)}
 function sv(){const t=val('ft');if(!t){document.getElementById('ft').focus();return}const d=D(),o=EID?d.bk.find(x=>x.id===EID):{id:uid()};
- Object.assign(o,{t,a:val('fa'),tot:+val('fg')||0,p:val('ff')==='p'?(+val('fp')||0):Math.min(100,+val('fp')||0),f:val('ff'),s:val('fs'),c:CVR,vl:val('fv'),sr:val('fsr'),cl:val('fcl').split(',').map(x=>x.trim()).filter(Boolean),ow:[...document.querySelectorAll('#dg input.ow:checked')].map(x=>x.value)});if(!EID)d.bk.push(o);save();dg.close();render()}
+ Object.assign(o,{t,a:val('fa'),tot:+val('fg')||0,p:val('ff')==='p'?(+val('fp')||0):Math.min(100,+val('fp')||0),f:val('ff'),s:val('fs'),c:CVR,vl:val('fv'),sr:val('fsr'),cl:val('fcl').split(',').map(x=>x.trim()).filter(Boolean),ow:[...document.querySelectorAll('#dg input.ow:checked')].map(x=>x.value)});if(S.y>=2027){const fe=(document.getElementById('fe')||{}).value||'';o.e=o.s==='f'?(fe||o.e||tdy()):fe}
+ if(!EID)d.bk.push(o);save();dg.close();render()}
 function rm(){const d=D();d.bk=d.bk.filter(x=>x.id!==EID);save();dg.close();render()}
 let TE=false;
 function tr(i,n){const t=D().tr,k=Object.keys(t)[i];if(k===undefined)return;t[k]=Math.max(0,t[k]+n);save();render()}
@@ -507,8 +531,8 @@ function addTr(){const t=val('nc');if(!t)return;if(!(t in D().tr))D().tr[t]=0;sa
 function addL(k,id){const t=val(id);if(!t)return;D()[k].push({t});save();render()}
 function del(k,i){D()[k].splice(i,1);save();render()}
 document.querySelectorAll('nav [data-go]').forEach(a=>a.onclick=()=>{document.getElementById(a.dataset.go).scrollIntoView();document.querySelectorAll('nav a').forEach(x=>x.classList.remove('on'));a.classList.add('on')});
-const dg=document.getElementById('dg'),y0=document.getElementById('y0'),y1=document.getElementById('y1');
-y0.onclick=()=>{S.y=Y0;save();render()};y1.onclick=()=>{S.y=Y1;save();render()};
+const dg=document.getElementById('dg');
+
 render();
 initSync();
 if(!S.welcomed&&D().bk.length===0)setTimeout(welcome,600);
